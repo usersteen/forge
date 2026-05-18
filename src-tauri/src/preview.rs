@@ -133,14 +133,9 @@ pub fn set_preview_visible(
         webview
             .set_size(LogicalSize::new(width.max(1.0), height.max(1.0)))
             .map_err(|e| e.to_string())?;
+        webview.show().map_err(|e| e.to_string())?;
     } else {
-        // Move offscreen with size 1x1; Tauri child webviews don't support hide().
-        webview
-            .set_size(LogicalSize::new(1.0, 1.0))
-            .map_err(|e| e.to_string())?;
-        webview
-            .set_position(LogicalPosition::new(-10000.0, -10000.0))
-            .map_err(|e| e.to_string())?;
+        webview.hide().map_err(|e| e.to_string())?;
     }
     Ok(())
 }

@@ -4,16 +4,11 @@ import { createPortal } from "react-dom";
 import "./PreviewTab.css";
 
 // Tauri child webviews render above normal DOM, so z-index cannot lift app
-// chrome over a design preview. Centered focus overlays hide the child webview;
-// lighter floating chrome is handled by trimming the preview bounds around it.
+// chrome over a design preview. Hide the child webview while host chrome that
+// must sit above it is open; never resize the preview around transient UI.
 const TOP_LAYER_SELECTOR = [
+  ".surface-menu",
   ".settings-overlay",
-].join(",");
-
-const FLOATING_OCCLUSION_SELECTOR = [
-  ".demo-strip",
-  ".quick-tab-menu",
-  ".repo-browser-popover",
   ".tab-context-menu",
 ].join(",");
 
@@ -74,109 +69,8 @@ function hasTopLayerSurface() {
   return Boolean(document.querySelector(TOP_LAYER_SELECTOR));
 }
 
-function getVisibleSurfaceRects(selector) {
-  if (typeof document === "undefined") return [];
-  return Array.from(document.querySelectorAll(selector))
-    .map((surface) => surface.getBoundingClientRect())
-    .filter(
-      (rect) =>
-        rect.width > 0 &&
-        rect.height > 0 &&
-        rect.right > 0 &&
-        rect.bottom > 0 &&
-        rect.left < window.innerWidth &&
-        rect.top < window.innerHeight
-    );
-}
-
-function getOcclusionSignature() {
-  const rects = getVisibleSurfaceRects(FLOATING_OCCLUSION_SELECTOR);
-  return rects
-    .map((rect) =>
-      [
-        Math.round(rect.left),
-        Math.round(rect.top),
-        Math.round(rect.right),
-        Math.round(rect.bottom),
-      ].join(":")
-    )
-    .join("|");
-}
-
-function getPreviewOcclusionBounds(rect) {
-  const bounds = {
-    left: rect.left,
-    top: rect.top,
-    right: rect.right,
-    bottom: rect.bottom,
-    width: rect.width,
-    height: rect.height,
-  };
-
-  if (typeof document === "undefined") return bounds;
-
-  for (const surfaceRect of getVisibleSurfaceRects(FLOATING_OCCLUSION_SELECTOR)) {
-    const overlaps =
-      surfaceRect.left < bounds.right &&
-      surfaceRect.right > bounds.left &&
-      surfaceRect.top < bounds.bottom &&
-      surfaceRect.bottom > bounds.top;
-
-    if (!overlaps) continue;
-
-    const overlapWidth = Math.min(bounds.right, surfaceRect.right) - Math.max(bounds.left, surfaceRect.left);
-    const overlapHeight = Math.min(bounds.bottom, surfaceRect.bottom) - Math.max(bounds.top, surfaceRect.top);
-    const touchesTop = surfaceRect.top <= bounds.top && surfaceRect.bottom < bounds.bottom;
-    const touchesBottom = surfaceRect.bottom >= bounds.bottom && surfaceRect.top > bounds.top;
-    const touchesLeft = surfaceRect.left <= bounds.left && surfaceRect.right < bounds.right;
-    const touchesRight = surfaceRect.right >= bounds.right && surfaceRect.left > bounds.left;
-
-    if (touchesTop) {
-      bounds.top = Math.min(bounds.bottom, Math.max(bounds.top, surfaceRect.bottom));
-      continue;
-    }
-    if (touchesBottom) {
-      bounds.bottom = Math.max(bounds.top, Math.min(bounds.bottom, surfaceRect.top));
-      continue;
-    }
-    if (touchesLeft) {
-      bounds.left = Math.min(bounds.right, Math.max(bounds.left, surfaceRect.right));
-      continue;
-    }
-    if (touchesRight) {
-      bounds.right = Math.max(bounds.left, Math.min(bounds.right, surfaceRect.left));
-      continue;
-    }
-
-    if (overlapWidth >= overlapHeight) {
-      const trimFromTop = surfaceRect.top - bounds.top < bounds.bottom - surfaceRect.bottom;
-      if (trimFromTop) {
-        bounds.top = Math.min(bounds.bottom, Math.max(bounds.top, surfaceRect.bottom));
-      } else {
-        bounds.bottom = Math.max(bounds.top, Math.min(bounds.bottom, surfaceRect.top));
-      }
-    } else {
-      const trimFromLeft = surfaceRect.left - bounds.left < bounds.right - surfaceRect.right;
-      if (trimFromLeft) {
-        bounds.left = Math.min(bounds.right, Math.max(bounds.left, surfaceRect.right));
-      } else {
-        bounds.right = Math.max(bounds.left, Math.min(bounds.right, surfaceRect.left));
-      }
-    }
-  }
-
-  return {
-    ...bounds,
-    width: Math.max(0, bounds.right - bounds.left),
-    height: Math.max(0, bounds.bottom - bounds.top),
-  };
-}
-
-function usePreviewLayerState() {
-  const [layerState, setLayerState] = useState(() => ({
-    topLayerOpen: hasTopLayerSurface(),
-    occlusionSignature: getOcclusionSignature(),
-  }));
+function useTopLayerSurfaceOpen() {
+  const [open, setOpen] = useState(hasTopLayerSurface);
 
   useEffect(() => {
     let frame = 0;
@@ -184,16 +78,7 @@ function usePreviewLayerState() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const next = {
-          topLayerOpen: hasTopLayerSurface(),
-          occlusionSignature: getOcclusionSignature(),
-        };
-        setLayerState((current) =>
-          current.topLayerOpen === next.topLayerOpen &&
-          current.occlusionSignature === next.occlusionSignature
-            ? current
-            : next
-        );
+        setOpen(hasTopLayerSurface());
       });
     };
 
@@ -213,7 +98,7 @@ function usePreviewLayerState() {
     };
   }, []);
 
-  return layerState;
+  return open;
 }
 
 function DesktopIcon() {
@@ -273,7 +158,7 @@ export default function PreviewTab({ tabId, isActive, initialUrl }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [viewMode, setViewMode] = useState("desktop");
   const [error, setError] = useState(null);
-  const { topLayerOpen, occlusionSignature } = usePreviewLayerState();
+  const topLayerOpen = useTopLayerSurfaceOpen();
 
   const containerRef = useRef(null);
   const bodyRef = useRef(null);
@@ -285,31 +170,29 @@ export default function PreviewTab({ tabId, isActive, initialUrl }) {
     const el = bodyRef.current;
     if (!el) return null;
     const rect = el.getBoundingClientRect();
-    const visibleRect = getPreviewOcclusionBounds(rect);
-    const visibleHeight = visibleRect.bottom - visibleRect.top;
-    if (visibleRect.width <= 0 || visibleHeight <= 0) return null;
+    if (rect.width <= 0 || rect.height <= 0) return null;
 
     const preset = VIEW_PRESETS[viewMode];
     if (!preset) {
       return {
-        x: Math.round(visibleRect.left),
-        y: Math.round(visibleRect.top),
-        width: Math.round(visibleRect.width),
-        height: Math.round(visibleHeight),
+        x: Math.round(rect.left),
+        y: Math.round(rect.top),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
       };
     }
 
-    const w = Math.min(preset.width, visibleRect.width);
-    const h = Math.min(preset.height, visibleHeight);
-    const x = visibleRect.left + (visibleRect.width - w) / 2;
-    const y = visibleRect.top + (visibleHeight - h) / 2;
+    const w = Math.min(preset.width, rect.width);
+    const h = Math.min(preset.height, rect.height);
+    const x = rect.left + (rect.width - w) / 2;
+    const y = rect.top + (rect.height - h) / 2;
     return {
       x: Math.round(x),
       y: Math.round(y),
       width: Math.round(w),
       height: Math.round(h),
     };
-  }, [viewMode, occlusionSignature]);
+  }, [viewMode]);
 
   const openWebview = useCallback(
     async (url) => {

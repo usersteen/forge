@@ -46,13 +46,7 @@ export default function NewProjectMenu({
   const { surfaceRef, surfaceStyle, placement } = useFloatingSurfacePosition({
     x,
     y,
-    deps: [
-      inputValue,
-      repos.length,
-      filteredRepos.length,
-      favoriteRepoPaths.length,
-      filteredFavoriteRepoPaths.length,
-    ],
+    deps: [inputValue],
     preferredHorizontal: "right",
     preferredVertical: "down",
   });

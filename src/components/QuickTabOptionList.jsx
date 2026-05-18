@@ -20,6 +20,22 @@ function ChevronIcon({ expanded }) {
   );
 }
 
+function QuickTabOptionIcon({ optionId }) {
+  const iconClass = {
+    claude: "status-dot waiting waiting-hot",
+    codex: "status-dot waiting waiting-hot",
+    server: "status-dot server-running",
+    preview: "status-dot preview-running",
+    blank: "status-dot",
+  }[optionId];
+
+  return (
+    <span className={`quick-tab-option-icon quick-tab-option-icon-${optionId}`} aria-hidden="true">
+      <span className={iconClass} />
+    </span>
+  );
+}
+
 export default function QuickTabOptionList({
   rootPath,
   serverCommandOverride = null,
@@ -59,7 +75,7 @@ export default function QuickTabOptionList({
 
   const openServerTab = (launchCommand = null) => {
     const actionId = launchCommand ? "server-suggested" : "server-manual";
-    commitSelection(actionId, { name: "Server", type: "server", launchCommand }, false);
+    commitSelection(actionId, { name: "Dev", type: "server", launchCommand }, false);
   };
 
   const handleServerClick = () => {
@@ -83,8 +99,13 @@ export default function QuickTabOptionList({
             className={`quick-tab-item${heroMode ? " quick-tab-item-hero" : ""}`}
             onClick={() => commitSelection(option.id, option.tabOptions)}
           >
-            <span className="quick-tab-item-label">{option.label}</span>
-            <span className="quick-tab-item-hint">{option.hint}</span>
+            <span className="quick-tab-item-main">
+              <QuickTabOptionIcon optionId={option.id} />
+              <span className="quick-tab-item-copy">
+                <span className="quick-tab-item-label">{option.label}</span>
+                <span className="quick-tab-item-hint">{option.hint}</span>
+              </span>
+            </span>
           </button>
         </div>
       );
@@ -104,11 +125,16 @@ export default function QuickTabOptionList({
           aria-expanded={hasSubmenu ? serverExpanded : undefined}
           onClick={handleServerClick}
         >
-          <span className="quick-tab-item-row">
-            <span className="quick-tab-item-label">{option.label}</span>
-            {hasSubmenu ? <ChevronIcon expanded={serverExpanded} /> : null}
+          <span className="quick-tab-item-main">
+            <QuickTabOptionIcon optionId={option.id} />
+            <span className="quick-tab-item-copy">
+              <span className="quick-tab-item-row">
+                <span className="quick-tab-item-label">{option.label}</span>
+                {hasSubmenu ? <ChevronIcon expanded={serverExpanded} /> : null}
+              </span>
+              <span className="quick-tab-item-hint">{serverHint}</span>
+            </span>
           </span>
-          <span className="quick-tab-item-hint">{serverHint}</span>
         </button>
         {hasSubmenu ? (
           <div

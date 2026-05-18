@@ -71,7 +71,7 @@ function spawnServerTab(groupId, command) {
       .map((t) => t.id) || []
   );
   useForgeStore.getState().addTab(groupId, {
-    name: "Server",
+    name: "Dev",
     type: "server",
     launchCommand: command,
   });
@@ -89,7 +89,7 @@ function spawnPreviewTab(groupId, url) {
       .map((t) => t.id) || []
   );
   useForgeStore.getState().addTab(groupId, {
-    name: "Preview",
+    name: "Design",
     type: "preview",
     url,
   });
@@ -181,7 +181,7 @@ export async function launchPreview(groupId, options = {}) {
 
   if (!group.rootPath) {
     useForgeStore.getState().addTab(groupId, {
-      name: options.name || "Preview",
+      name: options.name || "Design",
       type: "preview",
     });
     return;
@@ -202,7 +202,7 @@ export async function launchPreview(groupId, options = {}) {
 
   if (!suggestion?.command) {
     useForgeStore.getState().addTab(groupId, {
-      name: options.name || "Preview",
+      name: options.name || "Design",
       type: "preview",
     });
     return;
@@ -238,7 +238,7 @@ export async function launchPreviewForFile(groupId, relativePath) {
 
   if (!suggestion?.command) {
     useForgeStore.getState().addTab(groupId, {
-      name: "Preview",
+      name: "Design",
       type: "preview",
     });
     return;

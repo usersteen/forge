@@ -79,8 +79,8 @@ function ProjectsSection() {
         <li>Click <strong>+</strong> in the tab bar to create a new tab:</li>
         <li><strong>Claude</strong> — launches a Claude Code session</li>
         <li><strong>Codex</strong> — launches a Codex CLI session</li>
-        <li><strong>Server</strong> — for dev servers and long-running processes (suggests a start command from package.json)</li>
-        <li><strong>Preview</strong> — opens a localhost design preview with element comments</li>
+        <li><strong>Dev</strong> — for dev servers and long-running processes (suggests a start command from package.json)</li>
+        <li><strong>Design</strong> — opens a localhost design preview with element comments</li>
         <li><strong>Blank</strong> — plain shell terminal</li>
         <li><strong>Rename</strong> by double-clicking the tab, or right-click &gt; Rename</li>
         <li><strong>Reorder</strong> by dragging tabs left or right</li>

@@ -1507,6 +1507,47 @@ html, body, #root {
   transform: translate3d(calc(var(--surface-stagger-x, 0px) * -0.08), -1px, 0);
 }
 
+.quick-tab-item-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.quick-tab-item-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quick-tab-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 16px;
+  margin-top: 1px;
+  flex: 0 0 14px;
+}
+
+.quick-tab-option-icon .status-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.quick-tab-option-icon-server .status-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.quick-tab-option-icon-preview .status-dot {
+  width: 11px;
+  height: 11px;
+}
+
 .quick-tab-menu .quick-tab-entry + .quick-tab-entry,
 .quick-tab-menu .quick-tab-group + .quick-tab-entry,
 .quick-tab-menu .quick-tab-entry + .quick-tab-group,

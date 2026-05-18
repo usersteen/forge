@@ -246,7 +246,7 @@
         </div>
       </div>
       <div class="__forge-row">
-        <span class="__forge-hint">Ctrl+Enter · Esc</span>
+        <span class="__forge-hint">Shift+Enter sends · Esc</span>
         <button type="button" class="__forge-btn" data-action="cancel">Cancel</button>
         <button type="button" class="__forge-btn primary" data-action="send">Send</button>
       </div>
@@ -359,7 +359,7 @@
       if (e.key === "Escape") {
         e.stopPropagation();
         closeComposer();
-      } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      } else if (e.key === "Enter" && e.shiftKey) {
         e.preventDefault();
         submit();
       }

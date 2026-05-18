@@ -23,14 +23,14 @@ export const NEW_TAB_OPTIONS = [
   },
   {
     id: "server",
-    label: "Server",
+    label: "Dev",
   },
   {
     id: "preview",
-    label: "Preview",
+    label: "Design",
     hint: "Open a localhost dev server with element comments",
     tabOptions: {
-      name: "Preview",
+      name: "Design",
       type: "preview",
     },
   },

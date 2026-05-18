@@ -84,3 +84,16 @@ npx tauri build      # Build .app / .dmg
 - `build.bat` is a clean verification build and does not change tracked version files
 - `release.bat` is the reinstallable release path and auto-bumps version before building
 - Vite 6 (not 7) due to Node 20 compatibility
+
+## Release Notes
+- Pushing a `v*` tag triggers `.github/workflows/release.yml`, which builds artifacts and writes the GitHub release body.
+- The "What's New" section is built from `Release-Note:` trailers in commit bodies — add one concise, user-facing line per notable feature or fix:
+  ```
+  Fix preview flashing behind menus
+
+  - <implementation detail bullets...>
+
+  Release-Note: Design previews no longer flash behind dropdown menus
+  ```
+- Commits with no `Release-Note:` trailer are treated as polish and collapsed into a single "Plus N smaller commits" line. `Bump version` commits are excluded entirely.
+- Keep `Release-Note:` lines feature/fix-focused and short; let polish summarize itself.

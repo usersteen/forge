@@ -112,11 +112,54 @@ jobs:
         id: changelog
         run: |
           PREV_TAG="${{ steps.vars.outputs.prev_tag }}"
-          if [ -n "$PREV_TAG" ]; then
-            git log --pretty=format:"- %s" "${PREV_TAG}..HEAD" -- . ':!.github' | grep -v 'Co-Authored-By' | head -20 > /tmp/changelog.txt
-          else
+          if [ -z "$PREV_TAG" ]; then
             echo "- Initial release" > /tmp/changelog.txt
+            exit 0
           fi
+
+          # Each commit: subject \0 body \x1e
+          git log --pretty=format:'%s%x00%b%x1e' "${PREV_TAG}..HEAD" -- . ':!.github' > /tmp/commits.txt
+
+          # "What's New" is built from `Release-Note:` trailers in commit
+          # bodies — one concise, user-facing line per notable feature or fix.
+          # Commits without a trailer are treated as polish and collapsed into
+          # a single summary line. If a cycle has no trailers at all, fall back
+          # to commit subjects so the release is never empty.
+          python - <<'PY' > /tmp/changelog.txt
+          import re
+          from pathlib import Path
+
+          raw = Path("/tmp/commits.txt").read_text()
+          commits = [c for c in raw.split("\x1e") if c.strip()]
+
+          notes = []
+          subjects = []
+          minor = 0
+          for c in commits:
+              subject, _, body = c.partition("\x00")
+              subject = subject.strip()
+              if not subject or subject.lower().startswith("bump version"):
+                  continue
+              subjects.append(subject)
+              found = [m.strip() for m in
+                       re.findall(r'(?im)^[ \t]*Release-Note:[ \t]*(.+)$', body)]
+              if found:
+                  notes.extend(found)
+              else:
+                  minor += 1
+
+          if notes:
+              lines = [f"- {n}" for n in notes]
+              if minor:
+                  noun = "commit" if minor == 1 else "commits"
+                  lines.append(f"- Plus {minor} smaller {noun} of fixes and polish")
+          else:
+              lines = [f"- {s}" for s in subjects[:20]]
+              if not lines:
+                  lines = ["- Maintenance and internal improvements"]
+
+          print("\n".join(lines))
+          PY
 
       - name: Update release body
         env:

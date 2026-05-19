@@ -461,4 +461,40 @@
   };
 
   window.__forgePicker = api;
+
+  // ---- navigation reporting ----
+  // Mirrors the previewed page's current route back to the host so the
+  // toolbar URL bar tracks it. Runs independently of comment mode. The
+  // initialization script re-runs on every full document load, so a single
+  // report on script run covers full navigations and reloads; history
+  // patching + popstate/hashchange cover SPA client-side routing.
+  (function reportNav() {
+    let lastReported = null;
+
+    function report() {
+      if (location.protocol !== "http:" && location.protocol !== "https:") return;
+      const href = location.href;
+      if (href === lastReported) return;
+      lastReported = href;
+      fetch(`http://127.0.0.1:${COMMENT_SERVER_PORT}/nav`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tabId: TAB_ID, url: href }),
+      }).catch(() => {});
+    }
+
+    report();
+    window.addEventListener("popstate", report);
+    window.addEventListener("hashchange", report);
+
+    ["pushState", "replaceState"].forEach((name) => {
+      const orig = history[name];
+      if (typeof orig !== "function") return;
+      history[name] = function () {
+        const ret = orig.apply(this, arguments);
+        report();
+        return ret;
+      };
+    });
+  })();
 })();

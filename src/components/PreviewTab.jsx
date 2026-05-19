@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./PreviewTab.css";
@@ -367,6 +368,31 @@ export default function PreviewTab({ tabId, isActive, initialUrl }) {
   useEffect(() => {
     return () => {
       invoke("close_preview_webview", { tabId }).catch(() => {});
+    };
+  }, [tabId]);
+
+  // Reflect navigation that happens inside the previewed page (link clicks,
+  // SPA route changes) back into the URL bar. Never overwrite the input while
+  // the user is editing it.
+  useEffect(() => {
+    let unlisten = null;
+    let cancelled = false;
+    listen("preview:navigated", (event) => {
+      const payload = event?.payload;
+      if (!payload || payload.tabId !== tabId) return;
+      const url = payload.url;
+      if (!url || !isLocalUrl(url)) return;
+      setLoadedUrl(url);
+      if (document.activeElement !== urlInputRef.current) {
+        setUrlDraft(url);
+      }
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unlisten = fn;
+    });
+    return () => {
+      cancelled = true;
+      if (unlisten) unlisten();
     };
   }, [tabId]);
 

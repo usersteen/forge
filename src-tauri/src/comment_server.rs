@@ -73,6 +73,20 @@ struct CommentReceivedEvent {
     initial_prompt: String,
 }
 
+#[derive(Deserialize, Debug)]
+struct NavRequest {
+    #[serde(rename = "tabId")]
+    tab_id: String,
+    url: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct NavEvent {
+    tab_id: String,
+    url: String,
+}
+
 #[derive(Serialize)]
 struct PortFile {
     port: u16,
@@ -111,6 +125,7 @@ async fn run_server(app: AppHandle) -> Result<(), String> {
 
     let router = Router::new()
         .route("/comments", post(handle_comment))
+        .route("/nav", post(handle_nav))
         .with_state(state)
         .layer(cors);
 
@@ -207,6 +222,32 @@ async fn handle_comment(
     state
         .app
         .emit("comment:received", &event)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok(StatusCode::ACCEPTED)
+}
+
+async fn handle_nav(
+    State(state): State<Arc<ServerState>>,
+    headers: HeaderMap,
+    Json(body): Json<NavRequest>,
+) -> Result<StatusCode, StatusCode> {
+    let host_ok = headers
+        .get("host")
+        .and_then(|v| v.to_str().ok())
+        .map(|h| h == state.expected_host_prefix)
+        .unwrap_or(false);
+    if !host_ok {
+        return Err(StatusCode::FORBIDDEN);
+    }
+
+    let event = NavEvent {
+        tab_id: body.tab_id,
+        url: body.url,
+    };
+    state
+        .app
+        .emit("preview:navigated", &event)
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     Ok(StatusCode::ACCEPTED)

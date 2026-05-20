@@ -28,34 +28,47 @@ export default function useFloatingSurfacePosition({
     const node = surfaceRef.current;
     if (!node) return;
 
-    const rect = node.getBoundingClientRect();
-    let nextLeft = x;
-    let nextTop = y;
-    let horizontal = preferredHorizontal;
-    let vertical = preferredVertical;
+    const recalc = () => {
+      const rect = node.getBoundingClientRect();
+      let nextLeft = x;
+      let nextTop = y;
+      let horizontal = preferredHorizontal;
+      let vertical = preferredVertical;
 
-    if (nextLeft + rect.width > window.innerWidth - margin) {
-      nextLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-      if (nextLeft < x) horizontal = "left";
-    }
+      if (nextLeft + rect.width > window.innerWidth - margin) {
+        nextLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+        if (nextLeft < x) horizontal = "left";
+      }
 
-    if (nextTop + rect.height > window.innerHeight - margin) {
-      nextTop = Math.max(margin, window.innerHeight - rect.height - margin);
-      if (nextTop < y) vertical = "up";
-    }
+      if (nextTop + rect.height > window.innerHeight - margin) {
+        nextTop = Math.max(margin, window.innerHeight - rect.height - margin);
+        if (nextTop < y) vertical = "up";
+      }
 
-    const anchorX = clamp(((x - nextLeft) / Math.max(rect.width, 1)) * 100, 0, 100);
-    const anchorY = clamp(((y - nextTop) / Math.max(rect.height, 1)) * 100, 0, 100);
+      const anchorX = clamp(((x - nextLeft) / Math.max(rect.width, 1)) * 100, 0, 100);
+      const anchorY = clamp(((y - nextTop) / Math.max(rect.height, 1)) * 100, 0, 100);
 
-    setSurfaceStyle({
-      left: nextLeft,
-      top: nextTop,
-      transformOrigin: `${anchorX}% ${anchorY}%`,
-      "--surface-origin-x": `${anchorX}%`,
-      "--surface-origin-y": `${anchorY}%`,
-      "--surface-placement-origin": getTransformOrigin(horizontal, vertical),
-    });
-    setPlacement(`${vertical}-${horizontal}`);
+      setSurfaceStyle({
+        left: nextLeft,
+        top: nextTop,
+        transformOrigin: `${anchorX}% ${anchorY}%`,
+        "--surface-origin-x": `${anchorX}%`,
+        "--surface-origin-y": `${anchorY}%`,
+        "--surface-placement-origin": getTransformOrigin(horizontal, vertical),
+      });
+      setPlacement(`${vertical}-${horizontal}`);
+    };
+
+    recalc();
+
+    const resizeObserver = new ResizeObserver(recalc);
+    resizeObserver.observe(node);
+    window.addEventListener("resize", recalc);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", recalc);
+    };
   }, [margin, preferredHorizontal, preferredVertical, x, y, ...deps]);
 
   return { surfaceRef, surfaceStyle, placement };

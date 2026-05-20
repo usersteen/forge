@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Tooltip } from "./Tooltip";
 import "./PreviewTab.css";
 
 // Tauri child webviews render above normal DOM, so z-index cannot lift app
@@ -467,55 +468,60 @@ export default function PreviewTab({ tabId, isActive, initialUrl }) {
             placeholder="http://localhost:5173"
           />
         </form>
-        <button
-          type="button"
-          className={`preview-tb-comment${commentMode ? " on" : ""}`}
-          aria-pressed={commentMode}
-          onClick={() => setCommentMode((prev) => !prev)}
-          title="Toggle comment mode (Ctrl+Shift+C)"
-        >
-          💬 Comment
-        </button>
-        <button
-          type="button"
-          className={`preview-tb-btn${viewMode === "desktop" ? " on" : ""}`}
-          aria-label="Desktop view"
-          aria-pressed={viewMode === "desktop"}
-          onClick={() => setViewMode("desktop")}
-          title="Desktop (fluid)"
-        >
-          <DesktopIcon />
-        </button>
-        <button
-          type="button"
-          className={`preview-tb-btn${viewMode === "tablet" ? " on" : ""}`}
-          aria-label="Tablet view"
-          aria-pressed={viewMode === "tablet"}
-          onClick={() => setViewMode("tablet")}
-          title="Tablet (768 × 1024)"
-        >
-          <TabletIcon />
-        </button>
-        <button
-          type="button"
-          className={`preview-tb-btn${viewMode === "mobile" ? " on" : ""}`}
-          aria-label="Mobile view"
-          aria-pressed={viewMode === "mobile"}
-          onClick={() => setViewMode("mobile")}
-          title="Mobile (375 × 667)"
-        >
-          <MobileIcon />
-        </button>
-        <button
-          type="button"
-          className={`preview-tb-btn preview-tb-fullscreen${isFullscreen ? " on" : ""}`}
-          aria-label={isFullscreen ? "Exit full screen preview" : "Full screen preview"}
-          aria-pressed={isFullscreen}
-          onClick={() => setIsFullscreen((prev) => !prev)}
-          title={isFullscreen ? "Exit full screen (Esc)" : "Full screen preview"}
-        >
-          {isFullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
-        </button>
+        <Tooltip label="Toggle comment mode (Ctrl+Shift+C)" side="bottom">
+          <button
+            type="button"
+            className={`preview-tb-comment${commentMode ? " on" : ""}`}
+            aria-pressed={commentMode}
+            onClick={() => setCommentMode((prev) => !prev)}
+          >
+            💬 Comment
+          </button>
+        </Tooltip>
+        <Tooltip label="Desktop (fluid)" side="bottom">
+          <button
+            type="button"
+            className={`preview-tb-btn${viewMode === "desktop" ? " on" : ""}`}
+            aria-label="Desktop view"
+            aria-pressed={viewMode === "desktop"}
+            onClick={() => setViewMode("desktop")}
+          >
+            <DesktopIcon />
+          </button>
+        </Tooltip>
+        <Tooltip label="Tablet (768 × 1024)" side="bottom">
+          <button
+            type="button"
+            className={`preview-tb-btn${viewMode === "tablet" ? " on" : ""}`}
+            aria-label="Tablet view"
+            aria-pressed={viewMode === "tablet"}
+            onClick={() => setViewMode("tablet")}
+          >
+            <TabletIcon />
+          </button>
+        </Tooltip>
+        <Tooltip label="Mobile (375 × 667)" side="bottom">
+          <button
+            type="button"
+            className={`preview-tb-btn${viewMode === "mobile" ? " on" : ""}`}
+            aria-label="Mobile view"
+            aria-pressed={viewMode === "mobile"}
+            onClick={() => setViewMode("mobile")}
+          >
+            <MobileIcon />
+          </button>
+        </Tooltip>
+        <Tooltip label={isFullscreen ? "Exit full screen (Esc)" : "Full screen preview"} side="bottom">
+          <button
+            type="button"
+            className={`preview-tb-btn preview-tb-fullscreen${isFullscreen ? " on" : ""}`}
+            aria-label={isFullscreen ? "Exit full screen preview" : "Full screen preview"}
+            aria-pressed={isFullscreen}
+            onClick={() => setIsFullscreen((prev) => !prev)}
+          >
+            {isFullscreen ? <ExitFullscreenIcon /> : <FullscreenIcon />}
+          </button>
+        </Tooltip>
       </div>
       {error ? <div className="preview-error">{error}</div> : null}
       <div className="preview-body" ref={bodyRef}>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, initial-scale=1.0" />
+    <title>Forge — Logo Mark Sandbox</title>
+    <link rel="stylesheet" href="/src/styles/global.css" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+      #root { width: 1080px; height: 1080px; }
+
+      /* Square the header to 1080×1080, remove its border, drop padding, hide
+         everything in the wordmark except the first <svg> (the F). Scale the F
+         up to ~360px so it reads at this canvas size. */
+      .logo-mark-frame .sidebar-header {
+        width: 1080px;
+        height: 1080px;
+        padding: 0;
+        border: none !important;
+        box-shadow: none !important; /* kill the heat-5 inset rim */
+      }
+      .logo-mark-frame .sidebar-header::after { display: none !important; }
+      .logo-mark-frame .sidebar-logo {
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        position: relative;
+        z-index: 1;
+      }
+      .logo-mark-frame .sidebar-logo svg { height: 360px; width: auto; }
+      .logo-mark-frame .sidebar-logo svg:not(:first-of-type) { display: none !important; }
+
+      /* The in-app logo-glow-filter uses 5/10/18px drop-shadow blurs — tuned
+         for the 16px-tall header F. Our F is 360px tall (~22× bigger), so
+         those blurs are invisible. Scale by the same ratio to keep the
+         glow visually proportional to the spec. Colors preserved verbatim. */
+      .logo-mark-frame .sidebar-logo-heat-5 {
+        filter:
+          drop-shadow(0 0 110px rgba(var(--heat-5-rgb), 0.88))
+          drop-shadow(0 0 220px rgba(var(--heat-5-rgb), 0.42))
+          drop-shadow(0 0 400px rgba(var(--heat-4-rgb), 0.18))
+          !important;
+      }
+    </style>
+  </head>
+  <body data-theme="forge" data-fx="on">
+    <div id="root"></div>
+    <script type="module" src="/src/logo-mark-sandbox.jsx"></script>
+  </body>
+</html>

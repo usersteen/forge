@@ -1,0 +1,19 @@
+/* Forge design tokens — dark-only: the app depicts the game. */
+:root {
+  --ink: #e8e4dc;
+  --ink-2: #a89f92;
+  --ink-3: #6f675c;
+  --ground: #0b0a09;
+  --ground-2: #12100e;
+  --ground-3: #1a1714;
+  --line: #2a251f;
+  --line-soft: #1e1a16;
+  --ember: #f59e0b;
+  --ember-deep: #b45309;
+  --work: #ef4444;
+  --calm: #3b82f6;
+  --ok: #34d399;
+  --code-bg: #14110e;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}

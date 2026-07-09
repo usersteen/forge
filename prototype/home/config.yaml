@@ -1,0 +1,8 @@
+# Mock of ~/.hermes/config.yaml — only keys the prototype exercises.
+profile: fs-01
+skills:
+  write_approval: true   # every skill_manage write stages under pending/ for review
+memory:
+  enabled: true
+acp:
+  enabled: true

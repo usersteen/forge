@@ -1,0 +1,51 @@
+{
+  "note": "JSON stand-in for ~/.hermes/state.db (SQLite + FTS5 in real Hermes). Sessions carry parent/child lineage across compressions; search returns raw excerpts, never summaries.",
+  "sessions": [
+    {
+      "id": "s-038",
+      "parent": null,
+      "platform": "acp",
+      "startedAt": "2026-06-21T16:10:00Z",
+      "endedAt": "2026-06-22T18:35:00Z",
+      "messages": [
+        { "role": "user", "ts": "2026-06-21T16:11:00Z", "text": "Run the adoption-numbers sweep. I want to know if 224B tokens/day survives contact with a primary source." },
+        { "role": "assistant", "ts": "2026-06-21T16:12:00Z", "text": "Starting with OpenRouter's own rankings page, then tracing the 224B figure backwards through the press chain." },
+        { "role": "assistant", "ts": "2026-06-22T18:20:00Z", "text": "The 224B figure traces to a single MarkTechPost piece. OpenRouter's page confirms category leadership but publishes no per-app daily token number. Filing findings with both claims marked accordingly." }
+      ]
+    },
+    {
+      "id": "s-039",
+      "parent": "s-038",
+      "platform": "acp",
+      "compressed": true,
+      "startedAt": "2026-06-25T15:00:00Z",
+      "endedAt": "2026-06-25T17:45:00Z",
+      "messages": [
+        { "role": "assistant", "ts": "2026-06-25T15:02:00Z", "text": "Continuing from compressed context of s-038. Claims review incorporated; two memory entries consolidated to make room for the press-chain lesson." }
+      ]
+    },
+    {
+      "id": "s-040",
+      "parent": null,
+      "platform": "acp",
+      "startedAt": "2026-07-03T14:30:00Z",
+      "endedAt": "2026-07-03T18:47:00Z",
+      "messages": [
+        { "role": "user", "ts": "2026-07-03T14:31:00Z", "text": "Landscape sweep for q-01. Survivors first, then the graveyard." },
+        { "role": "assistant", "ts": "2026-07-03T14:33:00Z", "text": "Sweeping. Sculptor, Conductor, cmux confirmed alive with primary sources. Vibe Kanban repo shows the April 14 archive banner — filing that now." },
+        { "role": "assistant", "ts": "2026-07-03T18:40:00Z", "text": "Three sources filed. Stopping at the source-fetch boundary — that was approval 4 of 5, one more and you may want to just let me run these." }
+      ]
+    },
+    {
+      "id": "s-041",
+      "parent": null,
+      "platform": "acp",
+      "startedAt": "2026-07-05T21:15:00Z",
+      "crashed": true,
+      "messages": [
+        { "role": "user", "ts": "2026-07-05T21:16:00Z", "text": "Quick evening pass on the psyche question before bed." },
+        { "role": "assistant", "ts": "2026-07-05T21:20:00Z", "text": "The 40B vs 4B conflict is holding. Writing a working note with next steps — the paper may have a v2 pending." }
+      ]
+    }
+  ]
+}

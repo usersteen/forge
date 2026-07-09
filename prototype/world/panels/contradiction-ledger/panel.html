@@ -1,0 +1,31 @@
+<style>
+  body { margin:0; font:11.5px "Segoe UI",system-ui,sans-serif; color:#d6d0c6; background:transparent; }
+  .x { border:1px solid #221e19; border-radius:7px; padding:6px 8px; margin:5px 6px; }
+  .x.open { border-color: rgba(239,68,68,.4); }
+  .topic { font-weight:600; font-size:11.5px; display:flex; justify-content:space-between; gap:8px; }
+  .st { font-family:ui-monospace,Consolas,monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; }
+  .open .st { color:#f37272; } .resolved .st { color:#5cd6a7; }
+  .q { color:#857c6e; font-size:10.5px; margin-top:3px; padding-left:8px; border-left:2px solid #2b2620; }
+  .res { color:#a89f92; font-size:10.5px; margin-top:4px; font-style:italic; }
+  .empty { color:#6f675c; padding:8px; font-family:ui-monospace,Consolas,monospace; font-size:10px; }
+</style>
+<div id="list" class="empty">loading…</div>
+<script>
+  function render(data) {
+    var list = document.getElementById('list');
+    list.className = '';
+    list.innerHTML = '';
+    if (!data.items.length) { list.className = 'empty'; list.textContent = 'no contradictions on record'; return; }
+    data.items.slice().reverse().forEach(function(x) {
+      var el = document.createElement('div');
+      el.className = 'x ' + x.status;
+      el.innerHTML = '<div class="topic"><span>' + x.topic + '</span><span class="st">' + x.status + '</span></div>'
+        + '<div class="q">' + x.a.source + ': “' + x.a.quote + '”</div>'
+        + '<div class="q">' + x.b.source + ': “' + x.b.quote + '”</div>'
+        + (x.resolution ? '<div class="res">' + x.resolution + '</div>' : '');
+      list.appendChild(el);
+    });
+  }
+  save.query('contradictions').then(render);
+  save.subscribe('contradictions', render);
+</script>

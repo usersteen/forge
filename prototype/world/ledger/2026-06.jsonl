@@ -1,0 +1,14 @@
+{"id":"lg-1144","ts":"2026-06-02T09:10:00Z","type":"decision","summary":"SOUL.md v2: player added primary-source-or-flag rule. Forge snapshot kept (soul versioning is a Forge feature).","refs":["home/SOUL.md","world/state/soul-versions.json"]}
+{"id":"lg-1149","ts":"2026-06-05T14:02:00Z","type":"trust","summary":"source-fetch approval 1/5 (s-034, answer: once).","refs":["world/state/trust.json"]}
+{"id":"lg-1152","ts":"2026-06-08T17:25:00Z","type":"quest","summary":"q-06 done. Bake-off resolved the Terragon contradiction: Feb 12 read-only vs Feb 26 shutdown — different events. Briefing filed.","refs":["world/docs/findings/terragon-shutdown-timeline.md","world/docs/briefings/terragon-bakeoff-briefing.md"]}
+{"id":"lg-1153","ts":"2026-06-08T17:26:00Z","type":"checkpoint","summary":"Checkpoint clean (q-06 completion). 0 discrepancies.","refs":["world/state/manifest.json"]}
+{"id":"lg-1158","ts":"2026-06-10T10:05:00Z","type":"quest","summary":"q-03 opened, then blocked same day: Psyche 40B vs 4B is a primary-vs-primary conflict.","refs":["world/state/contradictions.json"]}
+{"id":"lg-1161","ts":"2026-06-12T10:31:00Z","type":"trust","summary":"source-fetch approval 2/5 (s-036, answer: once).","refs":["world/state/trust.json"]}
+{"id":"lg-1164","ts":"2026-06-14T11:20:00Z","type":"trust","summary":"doc-file GRANTED by player after 7 approvals. Companion may file tagged findings docs without asking.","refs":["world/state/trust.json"]}
+{"id":"lg-1167","ts":"2026-06-15T09:44:00Z","type":"skill","summary":"Companion created archive-fallback v1.0.0 from the q-06 bake-off keeper. Approved from pending.","refs":["home/skills/research/archive-fallback/SKILL.md"]}
+{"id":"lg-1170","ts":"2026-06-18T13:05:00Z","type":"trust","summary":"memory-write approval 1/5 (s-038, answer: once).","refs":["world/state/trust.json"]}
+{"id":"lg-1172","ts":"2026-06-20T12:00:00Z","type":"quest","summary":"q-02 opened: verify Hermes Agent adoption numbers before they enter any product copy.","refs":[]}
+{"id":"lg-1175","ts":"2026-06-21T16:44:00Z","type":"trust","summary":"source-fetch approval 3/5 (s-038, answer: once).","refs":["world/state/trust.json"]}
+{"id":"lg-1178","ts":"2026-06-22T18:30:00Z","type":"session","summary":"s-038: adoption-numbers sweep. 224B figure traces only to trade press; findings drafted with claims marked secondary-only.","session":"s-038"}
+{"id":"lg-1181","ts":"2026-06-25T15:40:00Z","type":"trust","summary":"memory-write approval 2/5 (s-039, answer: once).","refs":["world/state/trust.json"]}
+{"id":"lg-1183","ts":"2026-06-28T11:00:00Z","type":"quest","summary":"q-01 opened: map the post-shakeout landscape. The big one.","refs":[]}

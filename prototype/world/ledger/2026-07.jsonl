@@ -1,0 +1,4 @@
+{"id":"lg-1184","ts":"2026-07-01T10:12:00Z","type":"quest","summary":"q-07 opened: orchestrator pricing matrix.","refs":[]}
+{"id":"lg-1185","ts":"2026-07-02T09:30:00Z","type":"quest","summary":"q-05 opened: ACP non-editor client spike. Prerequisite for any real companion integration.","refs":[]}
+{"id":"lg-1186","ts":"2026-07-03T18:40:00Z","type":"session","summary":"s-040: landscape sweep continued; 3 sources filed; source-fetch approval 4/5.","session":"s-040"}
+{"id":"lg-1187","ts":"2026-07-03T18:47:00Z","type":"checkpoint","summary":"Checkpoint clean (s-040 close). 0 discrepancies. Pairing fingerprints recorded.","refs":["world/state/manifest.json"]}

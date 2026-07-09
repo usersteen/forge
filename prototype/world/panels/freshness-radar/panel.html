@@ -1,0 +1,40 @@
+<style>
+  body { margin:0; font:11.5px "Segoe UI",system-ui,sans-serif; color:#d6d0c6; background:transparent; }
+  .row { display:flex; align-items:center; gap:8px; padding:5px 6px; border-bottom:1px solid #221e19; }
+  .row:last-child { border-bottom:0; }
+  .age { font-family:ui-monospace,Consolas,monospace; font-size:10px; width:44px; text-align:right; color:#857c6e; flex:none; }
+  .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .id { font-family:ui-monospace,Consolas,monospace; font-size:9.5px; color:#6f675c; flex:none; }
+  .stale .age { color:#f5b23b; }
+  .verystale .age { color:#f37272; }
+  button { font:10px "Segoe UI",sans-serif; padding:2px 8px; border-radius:5px; border:1px solid rgba(245,158,11,.5); background:rgba(245,158,11,.08); color:#f5b23b; cursor:pointer; flex:none; }
+  .sum { font-family:ui-monospace,Consolas,monospace; font-size:10px; color:#857c6e; padding:4px 6px 6px; }
+</style>
+<div id="sum" class="sum">loading…</div>
+<div id="list"></div>
+<script>
+  var STALE_DAYS = 30;
+  function render(sources) {
+    var now = Date.now(), list = document.getElementById('list'), sum = document.getElementById('sum');
+    list.innerHTML = '';
+    var stale = 0;
+    sources.slice().sort(function(a,b){ return a.title < b.title ? -1 : 1; }).forEach(function(s) {
+      var days = Math.floor((now - new Date(s.retrievedAt).getTime()) / 86400000);
+      var row = document.createElement('div');
+      row.className = 'row' + (days > STALE_DAYS * 2 ? ' verystale' : days > STALE_DAYS ? ' stale' : '');
+      var isStale = days > STALE_DAYS;
+      if (isStale) stale++;
+      row.innerHTML = '<span class="age">' + days + 'd</span><span class="t">' + s.title + '</span><span class="id">' + s.id + '</span>';
+      if (isStale) {
+        var b = document.createElement('button');
+        b.textContent = 're-fetch';
+        b.onclick = function() { save.propose({ kind: 'refetch-source', title: 'Re-fetch stale source ' + s.id, detail: s.url + ' — retrieved ' + s.retrievedAt + ' (' + days + ' days old)' }); b.textContent = 'proposed'; b.disabled = true; };
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    });
+    sum.textContent = sources.length + ' sources · ' + stale + ' stale (>' + STALE_DAYS + 'd)';
+  }
+  save.query('sources').then(render);
+  save.subscribe('sources', render);
+</script>

@@ -1,0 +1,10 @@
+{
+  "note": "Origin hashes for bundled/installed skills. Modified skills are protected from upstream sync (hermes skills reset --restore recovers).",
+  "skills": {
+    "claim-decomposition": { "originHash": "a41f92c8", "modified": false },
+    "source-triangulation": { "originHash": "7bd30e11", "modified": true, "modifiedAt": "2026-06-19T20:12:00Z", "modifiedBy": "player" },
+    "archive-fallback": { "originHash": "c90a4477", "modified": false },
+    "findings-format": { "originHash": "e2185d3a", "modified": false },
+    "ledger-discipline": { "originHash": "19f6b0c2", "modified": false }
+  }
+}

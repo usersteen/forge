@@ -1,0 +1,18 @@
+{
+  "note": "Forge-layer record. Hermes has no soul versioning; these are snapshots Forge kept when the player edited home/SOUL.md.",
+  "current": 2,
+  "versions": [
+    {
+      "v": 1,
+      "date": "2026-05-04",
+      "note": "Initial soul — generic research companion",
+      "lines": 17
+    },
+    {
+      "v": 2,
+      "date": "2026-06-02",
+      "note": "Added the primary-source-or-flag rule after the adoption-numbers quest surfaced secondary-source rot",
+      "lines": 21
+    }
+  ]
+}

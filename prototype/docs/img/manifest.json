@@ -1,0 +1,152 @@
+{
+  "note": "Captured from the live prototype by scripts/capture.mjs (system Edge via playwright-core). PNG = 1440x900 @2x; JPG = 1440x900 @1x, quality 70 (dense screens 52/40 to stay ~≤120KB).",
+  "shots": [
+    {
+      "file": "01-boot-slot",
+      "moment": "The save-slot pairing card, before the integrity check runs",
+      "caption_points": [
+        "center: Slot 01 card pairing the world volume (field-study-2026, 6 active quests) with companion profile hermes · fs-01",
+        "right column: companion fingerprints at last save vs now — memory drift (1834ch → 2109ch) already visible",
+        "top right of card: 'integrity unverified' chip — nothing is trusted until the check runs",
+        "below the button: boot is load-with-verify; every assert is a pure predicate over file state, no model",
+        "footer: the thesis line — everything on screen is derived from world/ and home/"
+      ]
+    },
+    {
+      "file": "02-boot-corrupted",
+      "moment": "Integrity check finished: 2 fails, 1 warn, 1 info — corrupted save",
+      "caption_points": [
+        "middle: assert-by-assert results — green passes, two red fails (doc missing from nav, untagged doc), amber warn (unreviewed pending skill), blue info (memory drift)",
+        "info line explains the drift honestly: memory writes are immediate in Hermes; sessions in any world move it",
+        "bottom: the corrupted-save banner names the root cause — session s-041 crashed mid-write on 07-05",
+        "banner buttons: Repair now (2 fixes) or Proceed flagged — both paths are ledgered",
+        "top right: 'integrity check failed' chip replaces 'unverified'"
+      ]
+    },
+    {
+      "file": "03-boot-repaired",
+      "moment": "After Repair: all asserts green, save re-stamped by a boot-repair checkpoint",
+      "caption_points": [
+        "all asserts green except the surviving amber warn for the pending skill (a real state, not repaired silently)",
+        "'last save' now reads boot · today — repair mutates the world, so repair ends in a checkpoint",
+        "ledger tail assert now points at the fresh checkpoint entry (lg-1190)",
+        "top right toast: 'Save repaired: 2 fixes applied, discrepancy + repair logged to ledger'",
+        "chip: 'repaired · integrity ✓'"
+      ]
+    },
+    {
+      "file": "04-hearth",
+      "moment": "The Hearth: quest log, review queue, companion card, trust ledger, journal",
+      "caption_points": [
+        "left: the quest log — a pure projection of world/state/tasks.json; the running quest glows ember, the blocked quest names its blocker",
+        "'Needs you': the pending skill write from crashed s-041, staged under home/pending/skills (documented write_approval flow)",
+        "right top: companion card with MEMORY.md at 2109/2200 and USER.md meters — the documented caps, live",
+        "right middle: diegetic progression — 5 skills, 4 clean checkpoints in a row, 1 quest closed; no particles",
+        "right bottom: the trust ledger (Forge layer chip) — source-fetch at 4/5, doc-file granted",
+        "bottom: the journal — ledger tail showing checkpoint → discrepancy → repair → checkpoint chain"
+      ]
+    },
+    {
+      "file": "05-quest-streaming",
+      "moment": "Mid-session: plan, folded thinking, tool calls, sources landing, trust unlock at 5/5",
+      "caption_points": [
+        "top: the player's resume prompt, then the companion's 4-step plan (an ACP plan update)",
+        "middle: folded THINKING blocks between turns — reasoning is material, never dumped",
+        "tool rows: web_search then two batched web_browse calls with results inline",
+        "event line: '4 source records filed → world/sources/index.json (fetch receipts with retrievedAt stamps)'",
+        "bottom: the Forge trust unlock card — 'You've approved 5 source-fetch batches. Auto-run from now on?' — blue-bordered because it is Forge's, not Hermes's",
+        "composer: steer (Enter) vs queue (Shift+Enter) — two verbs, one input"
+      ]
+    },
+    {
+      "file": "06-quest-permission",
+      "moment": "The ACP permission card: once / always / deny, timeout counts down to deny",
+      "caption_points": [
+        "center: 'acp request_permission' chip — the documented Hermes vocabulary, exactly three options",
+        "top right of card: 'timeout → deny in 60s (documented)' — unanswered requests deny by default",
+        "detail line: the four URLs the batched web_browse wants to fetch",
+        "'forge trust category: source-fetch' — the Forge layer consumes these answers; the category does not exist below the seam",
+        "top right chrome: 'hermes · working' status chip"
+      ]
+    },
+    {
+      "file": "07-quest-overflow",
+      "moment": "Memory overflow → consolidate → retry, played straight",
+      "caption_points": [
+        "red card: the memory tool's own error — 'Write would put MEMORY.md at 2270/2200 chars. Consolidate or remove entries, then retry.'",
+        "green MEMORY lines: consolidated 2 entries, removed 2 stale → retry ✓ at 2017/2200, then the second add lands at 2150/2200",
+        "both writes say 'takes effect next session' — the frozen-snapshot rule (writes hit disk now, context updates at next boot)",
+        "top right toast: the trust grant recorded — 'source-fetch auto-runs from now on (revocable)'",
+        "nothing here is staged UI fiction: the caps, the error, and the freed room are live code paths"
+      ]
+    },
+    {
+      "file": "08-claim-review",
+      "moment": "Claim review: five claims with citations, c3 mid-challenge",
+      "caption_points": [
+        "the findings doc arrives decomposed into atomic claims, each with its [S-###] citation set",
+        "c3 is flagged by the companion itself: 'single secondary source · contradiction x-02 open'",
+        "the challenge composer is open on c3 with the player's objection typed — sending it steers the session",
+        "header: 'citations must resolve or checkpoint fails' — proof over prose, enforced mechanically",
+        "above: the contradiction flag event (S-012 press vs S-008 repo banner) surfaced during drafting, not averaged away"
+      ]
+    },
+    {
+      "file": "09-checkpoint",
+      "moment": "Quest finalized: the checkpoint rewrites the manifest, watched live in the Save Inspector",
+      "caption_points": [
+        "center: world/state/manifest.json freshly rewritten for s-042 — trigger 'quest q-01 completion', the asserts the NEXT boot will verify",
+        "left trees: files badged by author — companion (blue), forge (amber), player (green), seed",
+        "right: the mutation log flashing with the finalize burst — claim verdicts, findings revise, quest done, skill stage, checkpoint append",
+        "toasts: 'Checkpoint clean — manifest updated' and 'Skill staged for review: shutdown-date-verification'",
+        "file header chip: FORGE LAYER — the manifest is a Forge invention, labeled as such"
+      ]
+    },
+    {
+      "file": "10-loom",
+      "moment": "The Loom: four live panels rendering the save through the read-only query API",
+      "caption_points": [
+        "header: panels are world state · sandboxed iframes · one capability: read-only save queries · writes can only be proposed",
+        "each panel names its origin: 'proposed by hermes' (freshness radar, contradiction ledger, citation strength) vs 'you asked for this' (coverage map)",
+        "each panel states the observed pain that birthed it, e.g. 'the Terragon date conflict sat unnoticed for four days'",
+        "freshness radar: live staleness with a re-fetch button — clicking it can only propose(mutation) into the review queue",
+        "citation strength (just approved): c3 now shows 2 sources — the panel reads the same claims file the review just updated",
+        "toasts: the skill approval and the panel install landing"
+      ]
+    },
+    {
+      "file": "11-loom-diff",
+      "moment": "A player-requested panel arrives as a reviewable code diff",
+      "caption_points": [
+        "modal: 'Panel proposal: Ledger pulse' — player asked in one sentence; the reply is code in the review queue",
+        "target line: world/panels/ledger-pulse/panel.html (new file) — panels are world state",
+        "the full panel source as an all-additions diff: style, markup, and the save.query('ledger') wiring",
+        "chip: FORGE LAYER — generative panels are Forge's system, never presented as a Hermes feature",
+        "actions: Approve / Send back / Later — the same one review grammar as skills and claims"
+      ]
+    },
+    {
+      "file": "12-loom-picker",
+      "moment": "Element-picker revision: an element picked on the freshness radar, feedback typed",
+      "caption_points": [
+        "bottom bar: picked span.t — “Conductor — pricing” — the selector and text reported from inside the sandboxed iframe",
+        "the revision comment typed in plain language: 'stale should mean 14 days, and sort stalest first'",
+        "'Send to hermes' turns pointing + one sentence into a v2 code diff in the review queue",
+        "behind: the base now holds five panels — Ledger pulse is live, rendering real ledger entries (checkpoint 4, quest 8, trust 8...)",
+        "this is Forge's element-comment loop pointed at the interface itself — taste flows by pointing, not prose"
+      ]
+    },
+    {
+      "file": "13-inspector",
+      "moment": "The Save Inspector: the anti-LARP surface",
+      "caption_points": [
+        "left: both roots as live trees — world/ (WORLD VOLUME) and home/ ($HERMES_HOME) — two roots, deliberately",
+        "every file badged by layer: blue dot = documented Hermes mechanic (hover shows the doc URL), amber = Forge-layer invention; and by author (seed/companion/forge/player)",
+        "center: MEMORY.md open under its DOCUMENTED HERMES chip — header cites the caps, the frozen snapshot, and links the doc",
+        "the memory content shows the session's real edits: consolidated entries gone, the two new lessons present",
+        "right: the mutation log — panel installs, skill approve, checkpoint — plus session_search (raw excerpts, never summaries)",
+        "legend: the deletion test — every screen must be reconstructable from these files alone"
+      ]
+    }
+  ]
+}

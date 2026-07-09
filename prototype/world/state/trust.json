@@ -1,0 +1,39 @@
+{
+  "categories": {
+    "source-fetch": {
+      "label": "Fetch source batches",
+      "detail": "Batched web_browse calls against sources the companion selected",
+      "approvals": 4,
+      "threshold": 5,
+      "granted": false,
+      "history": [
+        { "ts": "2026-06-05T14:02:00Z", "session": "s-034", "answer": "once" },
+        { "ts": "2026-06-12T10:31:00Z", "session": "s-036", "answer": "once" },
+        { "ts": "2026-06-21T16:44:00Z", "session": "s-038", "answer": "once" },
+        { "ts": "2026-06-29T09:12:00Z", "session": "s-040", "answer": "once" }
+      ]
+    },
+    "doc-file": {
+      "label": "File tagged findings docs",
+      "detail": "Write findings documents into world/docs with full tags and a nav entry",
+      "approvals": 7,
+      "threshold": 5,
+      "granted": true,
+      "grantedAt": "2026-06-14T11:20:00Z",
+      "history": [
+        { "ts": "2026-06-14T11:20:00Z", "session": "s-037", "answer": "grant" }
+      ]
+    },
+    "memory-write": {
+      "label": "Write memory without preview",
+      "detail": "Memory ops applied without showing the entry first",
+      "approvals": 2,
+      "threshold": 5,
+      "granted": false,
+      "history": [
+        { "ts": "2026-06-18T13:05:00Z", "session": "s-038", "answer": "once" },
+        { "ts": "2026-06-25T15:40:00Z", "session": "s-039", "answer": "once" }
+      ]
+    }
+  }
+}

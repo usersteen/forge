@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "id": "x-01",
+      "topic": "Terragon shutdown date",
+      "a": { "source": "S-001", "quote": "effective February 12, 2026" },
+      "b": { "source": "S-002", "quote": "servers went dark on February 26" },
+      "status": "resolved",
+      "resolution": "Feb 12 = read-only mode, Feb 26 = full shutdown. Both correct; different events. See bake-off briefing.",
+      "quest": "q-06",
+      "resolvedAt": "2026-06-08"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": "world/docs/findings/terragon-shutdown-timeline.md",
+      "title": "Terragon shutdown timeline",
+      "kind": "findings",
+      "quest": "q-06"
+    },
+    {
+      "path": "world/docs/findings/hermes-adoption-numbers.md",
+      "title": "Hermes Agent adoption numbers",
+      "kind": "findings",
+      "quest": "q-02"
+    },
+    {
+      "path": "world/docs/briefings/terragon-bakeoff-briefing.md",
+      "title": "Bake-off briefing: Terragon dates",
+      "kind": "briefing",
+      "quest": "q-06"
+    }
+  ]
+}

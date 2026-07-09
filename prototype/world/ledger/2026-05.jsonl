@@ -1,0 +1,8 @@
+{"id":"lg-1101","ts":"2026-05-04T09:00:00Z","type":"decision","summary":"Campaign opened: Agent Orchestrator Field Study 2026. World volume initialized, paired with companion profile fs-01.","refs":["world/state/tasks.json"]}
+{"id":"lg-1102","ts":"2026-05-04T09:05:00Z","type":"decision","summary":"SOUL.md v1 written by player: generic research companion persona.","refs":["home/SOUL.md"]}
+{"id":"lg-1108","ts":"2026-05-09T14:22:00Z","type":"session","summary":"s-030: scoped the field study; drafted quest list; no sources fetched.","session":"s-030"}
+{"id":"lg-1114","ts":"2026-05-14T11:40:00Z","type":"skill","summary":"Companion created claim-decomposition v1.0.0 after findings-format rework (7 tool calls). Approved from pending.","refs":["home/skills/research/claim-decomposition/SKILL.md"]}
+{"id":"lg-1121","ts":"2026-05-18T16:03:00Z","type":"session","summary":"s-031: first source sweep for shakeout mapping; 6 sources filed.","session":"s-031"}
+{"id":"lg-1127","ts":"2026-05-22T10:15:00Z","type":"trust","summary":"doc-file category reaches 5 approvals; unlock offered, deferred by player.","refs":["world/state/trust.json"]}
+{"id":"lg-1133","ts":"2026-05-27T13:50:00Z","type":"checkpoint","summary":"Checkpoint clean (s-032 close). 0 discrepancies.","refs":["world/state/manifest.json"]}
+{"id":"lg-1139","ts":"2026-05-30T15:30:00Z","type":"quest","summary":"q-06 opened: Terragon shutdown timeline, after contradiction spotted between S-001 and S-002.","refs":["world/state/contradictions.json"]}

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "S-001",
+    "url": "https://terragon.dev/goodbye",
+    "title": "Terragon — Sunsetting the service",
+    "retrievedAt": "2026-06-04",
+    "quest": "q-06",
+    "excerpt": "Terragon will enter read-only mode effective February 12, 2026. We are proud of what we built."
+  },
+  {
+    "id": "S-002",
+    "url": "https://techpress.example/terragon-shutdown",
+    "title": "Terragon shuts down as orchestrator consolidation accelerates",
+    "retrievedAt": "2026-06-04",
+    "quest": "q-06",
+    "excerpt": "The startup's servers went dark on February 26, ending a two-year run."
+  },
+  {
+    "id": "S-003",
+    "url": "https://web.archive.org/web/2026/terragon.dev/changelog",
+    "title": "Terragon changelog (archived)",
+    "retrievedAt": "2026-06-06",
+    "quest": "q-06",
+    "excerpt": "2026-02-12: read-only mode. 2026-02-26: final shutdown, data export closes."
+  },
+  {
+    "id": "S-004",
+    "url": "https://openrouter.ai/rankings",
+    "title": "OpenRouter — model & app rankings",
+    "retrievedAt": "2026-06-21",
+    "quest": "q-02",
+    "excerpt": "Daily token volume by application. Hermes Agent listed under top applications."
+  },
+  {
+    "id": "S-005",
+    "url": "https://www.marktechpost.com/2026/05/10/openclaw-vs-hermes-agent",
+    "title": "OpenClaw vs Hermes Agent — OpenRouter rankings",
+    "retrievedAt": "2026-06-21",
+    "quest": "q-02",
+    "excerpt": "…now processing roughly 224 billion tokens per day, the #1 global daily rank…"
+  },
+  {
+    "id": "S-006",
+    "url": "https://nousresearch.com/introducing-psyche-consilience",
+    "title": "Nous Research — Consilience announcement",
+    "retrievedAt": "2026-06-10",
+    "quest": "q-03",
+    "excerpt": "…our 40B-parameter Consilience run, coordinated entirely over Psyche…"
+  },
+  {
+    "id": "S-007",
+    "url": "https://arxiv.org/abs/2604.11see",
+    "title": "Psyche: decentralized training at scale (paper)",
+    "retrievedAt": "2026-06-10",
+    "quest": "q-03",
+    "excerpt": "We validate the network on a 4B-parameter run (Consilience) before scaling…"
+  },
+  {
+    "id": "S-008",
+    "url": "https://github.com/BloopAI/vibe-kanban",
+    "title": "Vibe Kanban — repository README",
+    "retrievedAt": "2026-06-29",
+    "quest": "q-01",
+    "excerpt": "This repository was archived by the owner on Apr 14, 2026. It is now read-only."
+  },
+  {
+    "id": "S-009",
+    "url": "https://openai.com/index/ona-joins-openai",
+    "title": "Ona is joining OpenAI",
+    "retrievedAt": "2026-06-29",
+    "quest": "q-01",
+    "excerpt": "Ona's team and technology will join OpenAI's Codex group."
+  },
+  {
+    "id": "S-010",
+    "url": "https://imbue.com/sculptor",
+    "title": "Sculptor — container-isolated coding agents",
+    "retrievedAt": "2026-06-30",
+    "quest": "q-01",
+    "excerpt": "Every agent runs in its own container. Pairing Mode lets you step into any session."
+  }
+]

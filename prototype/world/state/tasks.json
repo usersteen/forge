@@ -1,0 +1,71 @@
+{
+  "world": "field-study-2026",
+  "title": "Agent Orchestrator Field Study 2026",
+  "quests": [
+    {
+      "id": "q-01",
+      "slug": "post-shakeout-landscape",
+      "title": "Map the post-shakeout orchestrator landscape",
+      "objective": "Who survived H1 2026, on what differentiation, with a primary source for every shutdown and acquisition",
+      "status": "running",
+      "session": "s-042",
+      "opened": "2026-06-28"
+    },
+    {
+      "id": "q-02",
+      "slug": "hermes-adoption-numbers",
+      "title": "Verify Hermes Agent adoption numbers",
+      "objective": "Confirm or kill the 224B tokens/day and #1 OpenRouter rank claims against primary data",
+      "status": "review",
+      "opened": "2026-06-20",
+      "note": "Findings filed; only secondary sources found for the token figure — claims marked accordingly",
+      "artifacts": ["world/docs/findings/hermes-adoption-numbers.md"]
+    },
+    {
+      "id": "q-03",
+      "slug": "psyche-run-size",
+      "title": "Pin down Psyche's Consilience run size",
+      "objective": "Resolve the 40B vs 4B conflict between the announcement post and the technical paper",
+      "status": "blocked",
+      "blockedBy": "Two primary sources conflict; needs a third primary or direct clarification from Nous",
+      "opened": "2026-06-10"
+    },
+    {
+      "id": "q-04",
+      "slug": "local-model-licensing",
+      "title": "Survey local-model licensing for commercial use",
+      "objective": "License matrix for the six local models the companion can run, with the exact clause that matters for each",
+      "status": "open",
+      "opened": "2026-06-30"
+    },
+    {
+      "id": "q-05",
+      "slug": "acp-client-spike",
+      "title": "ACP non-editor client feasibility spike",
+      "objective": "Confirm a non-editor ACP client is accepted by the Hermes adapter: handshake, session ops, permission bridge",
+      "status": "open",
+      "opened": "2026-07-02"
+    },
+    {
+      "id": "q-06",
+      "slug": "terragon-shutdown-timeline",
+      "title": "Establish the Terragon shutdown timeline",
+      "objective": "Exact dates for notice, read-only mode, and shutdown — changelog vs press contradiction resolved",
+      "status": "done",
+      "opened": "2026-06-02",
+      "closed": "2026-06-08",
+      "artifacts": [
+        "world/docs/findings/terragon-shutdown-timeline.md",
+        "world/docs/briefings/terragon-bakeoff-briefing.md"
+      ]
+    },
+    {
+      "id": "q-07",
+      "slug": "orchestrator-pricing",
+      "title": "Build the orchestrator pricing matrix",
+      "objective": "Seat and usage pricing for the nine surviving products, normalized to a five-agent team",
+      "status": "open",
+      "opened": "2026-07-01"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+<style>
+  body { margin:0; font:11.5px "Segoe UI",system-ui,sans-serif; color:#d6d0c6; background:transparent; }
+  .row { padding:5px 8px; border-bottom:1px solid #221e19; }
+  .row:last-child { border-bottom:0; }
+  .top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .t { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .n { font-family:ui-monospace,Consolas,monospace; font-size:10px; color:#857c6e; flex:none; }
+  .bar { height:4px; border-radius:2px; background:#221e19; margin-top:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:2px; }
+  .thin .n { color:#f5b23b; }
+</style>
+<div id="list"></div>
+<script>
+  var CACHE = { tasks: null, sources: null };
+  function render() {
+    if (!CACHE.tasks || !CACHE.sources) return;
+    var list = document.getElementById('list');
+    list.innerHTML = '';
+    var colors = { done:'#34d399', running:'#f59e0b', review:'#3b82f6', blocked:'#ef4444', open:'#6f675c' };
+    CACHE.tasks.quests.forEach(function(q) {
+      var n = CACHE.sources.filter(function(s){ return s.quest === q.id; }).length;
+      var active = q.status !== 'open';
+      var thin = active && n < 3 && q.status !== 'done';
+      var row = document.createElement('div');
+      row.className = 'row' + (thin ? ' thin' : '');
+      row.innerHTML = '<div class="top"><span class="t">' + q.title + '</span><span class="n">' + n + ' src' + (thin ? ' · thin' : '') + '</span></div>'
+        + '<div class="bar"><i style="width:' + Math.min(100, n * 20) + '%;background:' + (colors[q.status] || '#6f675c') + '"></i></div>';
+      list.appendChild(row);
+    });
+  }
+  save.query('tasks').then(function(d){ CACHE.tasks = d; render(); });
+  save.query('sources').then(function(d){ CACHE.sources = d; render(); });
+  save.subscribe('tasks', function(d){ CACHE.tasks = d; render(); });
+  save.subscribe('sources', function(d){ CACHE.sources = d; render(); });
+</script>

@@ -1,0 +1,8 @@
+{
+  "name": "freshness-radar",
+  "title": "Source freshness radar",
+  "version": 1,
+  "origin": "companion-proposed",
+  "proposedFrom": "Observed pain: three quests cited sources older than 30 days without re-checking",
+  "installedAt": "2026-06-16T10:00:00Z"
+}

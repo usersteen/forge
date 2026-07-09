@@ -1,0 +1,26 @@
+# MEMORY
+
+- Campaign: Agent Orchestrator Field Study 2026; world volume is the repo, I am profile fs-01.
+- Player wants numbers verified against primary sources before they enter any written output.
+- OpenRouter rankings page shows category leaders but not exact per-app daily token figures.
+- Trade press figures for agent adoption routinely trace to a single unverified blog post.
+- archive.org changelog pulls resolve most shutdown-date conflicts; press vs notice usually differ by a read-only window.
+- Terragon pattern: Feb 12 read-only, Feb 26 dark. Two events, not a contradiction.
+- Psyche Consilience size conflict (40B announce vs 4B paper) is primary-vs-primary; blocked on a third source.
+- Vibe Kanban repo archived 2026-04-14 per GitHub banner; press called it a shutdown earlier than that.
+- Player prefers findings decomposed into atomic claims, one citation set per claim.
+- Findings docs need layer/audience/produced-by/session tags or checkpoint fails them.
+- doc-file trust is granted: I may file tagged findings without asking.
+- source-fetch trust is NOT granted yet: always ask before batched browsing.
+- Player reads the ledger tail every morning; keep summaries one line and specific.
+- Skill drafts go through pending review; never assume approval, background edits included.
+- The nav.json must reference every renderable doc; unfiled docs are checkpoint failures.
+- Sessions in this world bind cwd to the world volume; scratch workspace for sweeps.
+- Player timezone is US-Central; long sessions land evenings and weekends.
+- When a quest closes with 5+ tool calls, draft the skill while context is hot.
+- Secondary sources are allowed for color, never for load-bearing dates or numbers.
+- Contradiction entries need both quotes verbatim, not paraphrases.
+- Pricing pages change weekly this quarter; stamp retrievedAt on every excerpt.
+- My longest useful search chain so far: rankings page -> press -> archive -> primary notice.
+- Player will challenge any claim whose citation is a headline; expect it.
+- Keep the coverage map honest: thin-source quests get flagged, not padded.

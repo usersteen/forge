@@ -1,0 +1,23 @@
+{
+  "schema": 3,
+  "session": "s-040",
+  "savedAt": "2026-07-03T18:47:00Z",
+  "trigger": "session-close",
+  "asserts": [
+    { "check": "json_valid", "path": "world/state/tasks.json" },
+    { "check": "open_quests", "equals": 3 },
+    { "check": "ledger_tail", "entry": "lg-1187" },
+    { "check": "nav_refs_resolve" },
+    { "check": "docs_in_nav" },
+    { "check": "untagged_docs", "equals": 0 },
+    { "check": "citations_resolve" },
+    { "check": "panels_consistent" },
+    { "check": "pending_skills_empty" }
+  ],
+  "pairing": {
+    "profile": "fs-01",
+    "soulLines": 21,
+    "memoryChars": 1834,
+    "skillCount": 5
+  }
+}

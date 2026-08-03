@@ -76,7 +76,9 @@ export default function TerminalArea() {
                 tabId={tab.id}
                 isActive={isActive}
                 cwd={tab.cwd}
+                provider={tab.provider}
                 launchCommand={tab.launchCommand}
+                initialPromptPath={tab.initialPromptPath}
                 initialPrompt={tab.initialPrompt}
               />
             )}

@@ -13,7 +13,15 @@ function findGroupForTab(state, tabId) {
 }
 
 function handleCommentReceived(payload) {
-  const { tabId, provider, shortLabel, tabLabel, launchCommand, initialPrompt } = payload || {};
+  const {
+    tabId,
+    provider,
+    shortLabel,
+    tabLabel,
+    launchCommand,
+    promptPath,
+    initialPrompt,
+  } = payload || {};
   if (!tabId || !launchCommand || !initialPrompt) return;
 
   const store = useForgeStore.getState();
@@ -34,6 +42,7 @@ function handleCommentReceived(payload) {
     provider: provider === "codex" ? "codex" : "claude",
     name: tabName,
     launchCommand,
+    initialPromptPath: promptPath || null,
     initialPrompt,
     manuallyRenamed: Boolean(tabLabel),
     activate: false,

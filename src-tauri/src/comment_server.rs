@@ -33,7 +33,7 @@ fn forge_data_dir() -> PathBuf {
     PathBuf::from(home).join(config_dir)
 }
 
-fn comments_dir() -> PathBuf {
+pub(crate) fn comments_dir() -> PathBuf {
     forge_data_dir().join("comments")
 }
 

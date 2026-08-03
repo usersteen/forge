@@ -202,6 +202,7 @@ function makeTab(name = "Terminal 1", cwd = null, options = {}) {
     lastInteractionAt: createdAt,
     nonWorkingSince: initialStatus === "working" ? null : createdAt,
     launchCommand: options.launchCommand || null,
+    initialPromptPath: options.initialPromptPath || null,
     initialPrompt: options.initialPrompt || null,
     url: options.url || null,
   };
@@ -483,6 +484,7 @@ const useForgeStore = create((set, get) => ({
         type: options.type,
         provider: options.provider,
         launchCommand: options.launchCommand,
+        initialPromptPath: options.initialPromptPath,
         initialPrompt: options.initialPrompt,
         url: options.url,
         manuallyRenamed: options.manuallyRenamed,
@@ -870,7 +872,14 @@ const useForgeStore = create((set, get) => ({
           ? {
               ...group,
               tabs: group.tabs.map((tab) =>
-                tab.id === tabId ? { ...tab, launchCommand: null, initialPrompt: null } : tab
+                tab.id === tabId
+                  ? {
+                      ...tab,
+                      launchCommand: null,
+                      initialPromptPath: null,
+                      initialPrompt: null,
+                    }
+                  : tab
               ),
             }
           : group

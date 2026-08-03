@@ -186,11 +186,20 @@ function detectServerName(text) {
   return "";
 }
 
-export default function Terminal({ tabId, isActive, cwd, launchCommand, initialPrompt }) {
+export default function Terminal({
+  tabId,
+  isActive,
+  cwd,
+  provider,
+  launchCommand,
+  initialPromptPath,
+  initialPrompt,
+}) {
   const containerRef = useRef(null);
   const fitAddonRef = useRef(null);
   const termRef = useRef(null);
   const initialLaunchCommandRef = useRef(launchCommand);
+  const initialPromptPathRef = useRef(initialPromptPath);
   const initialPromptRef = useRef(initialPrompt);
   const initialLaunchSentRef = useRef(false);
   const noticeTimerRef = useRef(null);
@@ -233,6 +242,16 @@ export default function Terminal({ tabId, isActive, cwd, launchCommand, initialP
     let humanInputPauseTimeout;
     let humanInputPauseActive = false;
     let debugScenarioTimers = [];
+    const directAgentProvider =
+      initialPromptPathRef.current && (provider === "claude" || provider === "codex")
+        ? provider
+        : null;
+    const usesDirectAgentStartup = Boolean(directAgentProvider);
+    if (usesDirectAgentStartup) {
+      // The backend launches the agent with the saved comment as a real
+      // process argument. Suppress the legacy shell-typing choreography.
+      initialLaunchSentRef.current = true;
+    }
     const initialSnapshot = getTabSnapshot(useForgeStore.getState(), tabId);
     prevStatusRef.current = initialSnapshot?.tab.status || "idle";
     statusTitleRef.current = initialSnapshot?.tab.statusTitle || "";
@@ -1449,7 +1468,15 @@ export default function Terminal({ tabId, isActive, cwd, launchCommand, initialP
     });
     const bellListener = term.onBell(handleBell);
 
-    invoke("spawn_pty", { tabId, sessionId, rows: term.rows, cols: term.cols, cwd: cwd || null })
+    invoke("spawn_pty", {
+      tabId,
+      sessionId,
+      rows: term.rows,
+      cols: term.cols,
+      cwd: cwd || null,
+      agentProvider: directAgentProvider,
+      initialPromptPath: usesDirectAgentStartup ? initialPromptPathRef.current : null,
+    })
       .then(() => {
         if (isTearingDown) return;
         ptyReady.current = true;
@@ -1457,6 +1484,14 @@ export default function Terminal({ tabId, isActive, cwd, launchCommand, initialP
         clearNotice();
         const initialLaunchCommand = initialLaunchCommandRef.current;
         if (!initialLaunchCommand) return;
+        if (usesDirectAgentStartup) {
+          useForgeStore.getState().clearTabLaunchCommand(tabId);
+          handleSubmittedCommand(initialLaunchCommand);
+          if (initialPromptRef.current) {
+            handleSubmittedCommand(initialPromptRef.current);
+          }
+          return;
+        }
         clearLaunchTimer();
         launchTimerRef.current = setTimeout(() => {
           launchTimerRef.current = null;

@@ -4,7 +4,10 @@ use image::{ColorType, ImageFormat};
 use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
 use serde::Serialize;
 use std::collections::HashMap;
+use std::ffi::OsString;
+use std::fs;
 use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, State};
 
@@ -19,6 +22,12 @@ pub type Sessions = Arc<Mutex<HashMap<String, PtySession>>>;
 
 pub struct PtyState {
     pub sessions: Sessions,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct AgentLaunch {
+    program: PathBuf,
+    prefix_args: Vec<OsString>,
 }
 
 #[derive(Clone, Serialize)]
@@ -44,7 +53,9 @@ struct PtyErrorEvent {
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ClipboardPayload {
-    Text { text: String },
+    Text {
+        text: String,
+    },
     Image {
         #[serde(rename = "filePath")]
         file_path: String,
@@ -54,6 +65,177 @@ pub enum ClipboardPayload {
 
 fn clipboard_dir() -> std::path::PathBuf {
     std::env::temp_dir().join("forge-clipboard")
+}
+
+fn path_entries() -> Vec<PathBuf> {
+    std::env::var_os("PATH")
+        .map(|value| std::env::split_paths(&value).collect())
+        .unwrap_or_default()
+}
+
+fn find_file_on_paths(paths: &[PathBuf], name: &str) -> Option<PathBuf> {
+    paths
+        .iter()
+        .map(|dir| dir.join(name))
+        .find(|candidate| candidate.is_file())
+}
+
+#[cfg(target_os = "windows")]
+fn resolve_windows_agent_launch(provider: &str, paths: &[PathBuf]) -> Result<AgentLaunch, String> {
+    let executable_name = format!("{provider}.exe");
+    if let Some(program) = find_file_on_paths(paths, &executable_name) {
+        return Ok(AgentLaunch {
+            program,
+            prefix_args: Vec::new(),
+        });
+    }
+
+    let shim_name = format!("{provider}.cmd");
+    let shim = find_file_on_paths(paths, &shim_name)
+        .ok_or_else(|| format!("could not find {shim_name} or {executable_name} on PATH"))?;
+    let shim_dir = shim.parent().ok_or_else(|| {
+        format!(
+            "could not resolve the directory containing {}",
+            shim.display()
+        )
+    })?;
+
+    match provider {
+        "claude" => {
+            let program = shim_dir
+                .join("node_modules")
+                .join("@anthropic-ai")
+                .join("claude-code")
+                .join("bin")
+                .join("claude.exe");
+            if !program.is_file() {
+                return Err(format!(
+                    "found claude.cmd but not the Claude executable at {}",
+                    program.display()
+                ));
+            }
+            Ok(AgentLaunch {
+                program,
+                prefix_args: Vec::new(),
+            })
+        }
+        "codex" => {
+            let script = shim_dir
+                .join("node_modules")
+                .join("@openai")
+                .join("codex")
+                .join("bin")
+                .join("codex.js");
+            if !script.is_file() {
+                return Err(format!(
+                    "found codex.cmd but not the Codex launcher at {}",
+                    script.display()
+                ));
+            }
+            let program = find_file_on_paths(paths, "node.exe")
+                .ok_or_else(|| "found codex.cmd but could not find node.exe on PATH".to_string())?;
+            Ok(AgentLaunch {
+                program,
+                prefix_args: vec![script.into_os_string()],
+            })
+        }
+        _ => Err(format!("unsupported agent provider: {provider}")),
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn resolve_unix_agent_launch(provider: &str, paths: &[PathBuf]) -> Result<AgentLaunch, String> {
+    let program = find_file_on_paths(paths, provider)
+        .ok_or_else(|| format!("could not find {provider} on PATH"))?;
+    Ok(AgentLaunch {
+        program,
+        prefix_args: Vec::new(),
+    })
+}
+
+fn resolve_agent_launch(provider: &str) -> Result<AgentLaunch, String> {
+    if provider != "claude" && provider != "codex" {
+        return Err(format!("unsupported agent provider: {provider}"));
+    }
+
+    let paths = path_entries();
+    #[cfg(target_os = "windows")]
+    {
+        resolve_windows_agent_launch(provider, &paths)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        resolve_unix_agent_launch(provider, &paths)
+    }
+}
+
+fn validate_comment_prompt_path_in(path: &str, comments_dir: &Path) -> Result<PathBuf, String> {
+    let comments_root = comments_dir
+        .canonicalize()
+        .map_err(|e| format!("could not resolve Forge comments directory: {e}"))?;
+    let prompt_path = PathBuf::from(path)
+        .canonicalize()
+        .map_err(|e| format!("could not resolve comment prompt: {e}"))?;
+
+    if !prompt_path.starts_with(&comments_root) {
+        return Err("comment prompt must be stored in the Forge comments directory".to_string());
+    }
+    if prompt_path.extension().and_then(|ext| ext.to_str()) != Some("txt") {
+        return Err("comment prompt must be a .txt file".to_string());
+    }
+    if !prompt_path.is_file() {
+        return Err("comment prompt path is not a file".to_string());
+    }
+
+    Ok(prompt_path)
+}
+
+fn validate_comment_prompt_path(path: &str) -> Result<PathBuf, String> {
+    validate_comment_prompt_path_in(path, &crate::comment_server::comments_dir())
+}
+
+fn agent_command_parts(mut launch: AgentLaunch, prompt: String) -> (PathBuf, Vec<OsString>) {
+    // This is the key contract: the complete prompt is one argv entry.
+    // It never passes through a shell parser or terminal paste handler.
+    launch.prefix_args.push(prompt.into());
+    (launch.program, launch.prefix_args)
+}
+
+fn build_agent_command(launch: AgentLaunch, prompt: String) -> CommandBuilder {
+    let (program, args) = agent_command_parts(launch, prompt);
+    let mut command = CommandBuilder::new(program);
+    for arg in args {
+        command.arg(arg);
+    }
+    command
+}
+
+fn build_pty_command(
+    agent_provider: Option<&str>,
+    initial_prompt_path: Option<&str>,
+) -> Result<CommandBuilder, String> {
+    match (agent_provider, initial_prompt_path) {
+        (None, None) => {
+            if cfg!(target_os = "windows") {
+                let mut command = CommandBuilder::new("powershell.exe");
+                command.arg("-NoLogo");
+                Ok(command)
+            } else {
+                let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
+                let mut command = CommandBuilder::new(shell);
+                command.arg("-l");
+                Ok(command)
+            }
+        }
+        (Some(provider), Some(prompt_path)) => {
+            let prompt_path = validate_comment_prompt_path(prompt_path)?;
+            let prompt = fs::read_to_string(&prompt_path)
+                .map_err(|e| format!("could not read comment prompt: {e}"))?;
+            let launch = resolve_agent_launch(provider)?;
+            Ok(build_agent_command(launch, prompt))
+        }
+        _ => Err("agent provider and initial prompt path must be supplied together".to_string()),
+    }
 }
 
 fn save_clipboard_file(bytes: &[u8], ext: &str) -> Result<String, String> {
@@ -95,6 +277,8 @@ pub fn spawn_pty(
     rows: u16,
     cols: u16,
     cwd: Option<String>,
+    agent_provider: Option<String>,
+    initial_prompt_path: Option<String>,
 ) -> Result<(), String> {
     let pty_system = native_pty_system();
 
@@ -107,16 +291,7 @@ pub fn spawn_pty(
         })
         .map_err(|e| e.to_string())?;
 
-    let mut cmd = if cfg!(target_os = "windows") {
-        let mut c = CommandBuilder::new("powershell.exe");
-        c.arg("-NoLogo");
-        c
-    } else {
-        let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
-        let mut c = CommandBuilder::new(shell);
-        c.arg("-l");
-        c
-    };
+    let mut cmd = build_pty_command(agent_provider.as_deref(), initial_prompt_path.as_deref())?;
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
 
@@ -208,7 +383,8 @@ pub fn spawn_pty(
                         Err(e) => {
                             let valid_up_to = e.valid_up_to();
                             if valid_up_to > 0 {
-                                let valid = unsafe { std::str::from_utf8_unchecked(&buf[..valid_up_to]) };
+                                let valid =
+                                    unsafe { std::str::from_utf8_unchecked(&buf[..valid_up_to]) };
                                 let _ = app.emit(
                                     &event_name,
                                     PtyOutputEvent {
@@ -297,7 +473,11 @@ pub fn resize_pty(
 }
 
 #[tauri::command]
-pub fn kill_pty(state: State<'_, PtyState>, tab_id: String, session_id: String) -> Result<(), String> {
+pub fn kill_pty(
+    state: State<'_, PtyState>,
+    tab_id: String,
+    session_id: String,
+) -> Result<(), String> {
     let mut sessions = state.sessions.lock().map_err(|e| e.to_string())?;
     if let Some(mut session) = sessions.remove(&tab_id) {
         if session.session_id == session_id {
@@ -354,5 +534,94 @@ pub fn read_clipboard_payload() -> Result<Option<ClipboardPayload>, String> {
         Ok(_) => Ok(None),
         Err(arboard::Error::ContentNotAvailable) => Ok(None),
         Err(error) => Err(error.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_dir(label: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("forge-{label}-{}", uuid::Uuid::new_v4()))
+    }
+
+    #[test]
+    fn validates_that_prompt_files_stay_inside_the_comments_directory() {
+        let root = test_dir("prompt-path");
+        let comments = root.join("comments");
+        let outside = root.join("outside.txt");
+        fs::create_dir_all(&comments).unwrap();
+        fs::write(comments.join("prompt.txt"), "inside").unwrap();
+        fs::write(comments.join("prompt.md"), "wrong extension").unwrap();
+        fs::write(&outside, "outside").unwrap();
+
+        let prompt = comments.join("prompt.txt");
+        let validated =
+            validate_comment_prompt_path_in(prompt.to_str().unwrap(), &comments).unwrap();
+        assert_eq!(validated, prompt.canonicalize().unwrap());
+        assert!(validate_comment_prompt_path_in(outside.to_str().unwrap(), &comments).is_err());
+        assert!(validate_comment_prompt_path_in(
+            comments.join("prompt.md").to_str().unwrap(),
+            &comments
+        )
+        .is_err());
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn resolves_npm_agent_shims_without_running_a_command_shell() {
+        let shim_dir = test_dir("agent-shims");
+        let claude_exe = shim_dir
+            .join("node_modules")
+            .join("@anthropic-ai")
+            .join("claude-code")
+            .join("bin")
+            .join("claude.exe");
+        let codex_script = shim_dir
+            .join("node_modules")
+            .join("@openai")
+            .join("codex")
+            .join("bin")
+            .join("codex.js");
+        fs::create_dir_all(claude_exe.parent().unwrap()).unwrap();
+        fs::create_dir_all(codex_script.parent().unwrap()).unwrap();
+        fs::write(shim_dir.join("claude.cmd"), "").unwrap();
+        fs::write(shim_dir.join("codex.cmd"), "").unwrap();
+        fs::write(&claude_exe, "").unwrap();
+        fs::write(&codex_script, "").unwrap();
+        fs::write(shim_dir.join("node.exe"), "").unwrap();
+
+        let paths = vec![shim_dir.clone()];
+        assert_eq!(
+            resolve_windows_agent_launch("claude", &paths).unwrap(),
+            AgentLaunch {
+                program: claude_exe,
+                prefix_args: Vec::new(),
+            }
+        );
+        assert_eq!(
+            resolve_windows_agent_launch("codex", &paths).unwrap(),
+            AgentLaunch {
+                program: shim_dir.join("node.exe"),
+                prefix_args: vec![codex_script.into_os_string()],
+            }
+        );
+    }
+
+    #[test]
+    fn keeps_the_complete_prompt_in_one_argument() {
+        let prompt = "Spacing   stays\n\"quoted\" 'text' $HOME %PATH% & | < > — café 漢字";
+        let program = PathBuf::from("agent-program");
+        let prefix = OsString::from("agent-bootstrap");
+        let (actual_program, args) = agent_command_parts(
+            AgentLaunch {
+                program: program.clone(),
+                prefix_args: vec![prefix.clone()],
+            },
+            prompt.to_string(),
+        );
+
+        assert_eq!(actual_program, program);
+        assert_eq!(args, vec![prefix, OsString::from(prompt)]);
     }
 }

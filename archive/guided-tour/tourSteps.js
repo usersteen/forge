@@ -38,7 +38,7 @@ export const TOUR_STEPS = [
     tooltipTarget: ".quick-tab-menu",
     tooltipPlacement: "right",
     header: "New Tab Menu",
-    body: "Four tab types: Claude Code (CL) and Codex (CX) auto-launch their agents. Server opens a terminal for dev processes. Blank opens a plain shell.",
+    body: "Five tab types: Claude Code and Codex auto-launch their agents. Dev opens a terminal for servers and long-running processes. Design opens a localhost preview with element comments. Blank opens a plain shell.",
     expandPanel: "new-tab-menu",
   },
 
@@ -93,7 +93,7 @@ export const TOUR_STEPS = [
     target: "[data-tour='sidebar-header']",
     placement: "right",
     header: "The Forge Heat System",
-    body: "Respond quickly to waiting tabs and the forge heats up through five stages \u2014 the logo glows, particles rise, and the whole UI comes alive. Let it cool by stepping away.",
+    body: "Respond quickly to waiting tabs and the forge heats up through six stages \u2014 the logo glows, particles rise, and the whole UI comes alive. Let it cool by stepping away.",
     demo: "heat-ramp",
   },
 
@@ -103,7 +103,7 @@ export const TOUR_STEPS = [
     target: null,
     placement: "center",
     header: "Themes",
-    body: "Four themes \u2014 Forge, Ice, Void, and Grass \u2014 each with unique colors and particle effects. Select your theme in Settings.",
+    body: "Four themes \u2014 Forge, Frost, Void, and Spore \u2014 each with unique colors and particle effects. Select your theme in Settings \u203a Appearance.",
     demo: "theme-cycle-hot",
   },
 
@@ -115,7 +115,7 @@ export const TOUR_STEPS = [
     tooltipTarget: ".settings-panel",
     tooltipPlacement: "right",
     header: "Settings",
-    body: "Themes, particle effects, sound volume, Repos Folder, and heat tuning \u2014 all in one place.",
+    body: "General (Repos Folder, alerts, startup), Appearance (theme, effects, sidebar), Heat tuning, and Support diagnostics \u2014 all in one place.",
     expandPanel: "settings",
   },
 
@@ -127,7 +127,7 @@ export const TOUR_STEPS = [
     tooltipTarget: ".info-panel",
     tooltipPlacement: "right",
     header: "Info",
-    body: "Documentation, keyboard shortcuts, heat color preview, and a link to retake this tour anytime.",
+    body: "The Guide: an overview of every part of Forge, tab types, status colors, heat and themes, keyboard shortcuts \u2014 and a link to retake this tour.",
     expandPanel: "info",
   },
 ];

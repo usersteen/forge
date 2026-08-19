@@ -1,0 +1,257 @@
+/* Archived from src/styles/global.css — guided tour styles (overlay, glow ring, tooltip, elevated panels, mock doc viewer).
+   Reduced-motion: .tour-glow-ring was also listed in the prefers-reduced-motion block. */
+
+/* ── Guided Tour ── */
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(0, 0, 0, 0.45);
+  transition:
+    clip-path 210ms var(--motion-lock),
+    background 180ms linear;
+  pointer-events: auto;
+}
+
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.tour-glow-ring {
+  position: fixed;
+  z-index: 2501;
+  border: 1.5px solid rgba(var(--accent-active-rgb), 0.6);
+  box-shadow:
+    0 0 0 2px rgba(var(--accent-active-rgb), 0.12),
+    0 0 14px rgba(var(--accent-active-rgb), 0.18);
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: top, left, width, height, box-shadow, opacity, transform;
+  transition:
+    top 240ms var(--motion-lock),
+    left 240ms var(--motion-lock),
+    width 240ms var(--motion-lock),
+    height 240ms var(--motion-lock),
+    box-shadow 180ms var(--motion-settle),
+    opacity 140ms linear,
+    transform 240ms var(--motion-lock);
+  animation: tour-ring-breathe 1.9s ease-in-out infinite;
+}
+
+.tour-tooltip {
+  position: fixed;
+  z-index: 2502;
+  background: var(--bg-sidebar);
+  border: 1px solid rgba(var(--accent-active-rgb), 0.4);
+  padding: 16px 20px;
+  max-width: 380px;
+  min-width: 280px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.46);
+  transition:
+    top 220ms var(--motion-lock),
+    left 220ms var(--motion-lock),
+    transform 220ms var(--motion-lock),
+    box-shadow 180ms var(--motion-settle);
+  animation: surface-panel-lock 220ms var(--motion-lock);
+}
+
+.tour-tooltip-centered {
+  max-width: 440px;
+}
+
+.tour-tooltip-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.tour-tooltip-body {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.tour-tooltip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour-step-counter {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tour-tooltip-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.tour-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  border-radius: 0;
+  cursor: pointer;
+  transform: translate3d(0, 0, 0);
+  transition:
+    background 140ms linear,
+    color 130ms linear,
+    transform 170ms var(--motion-lock);
+}
+
+.tour-btn:hover {
+  background: var(--bg-active);
+  color: var(--text-primary);
+  transform: translate3d(0, -1px, 0);
+}
+
+.tour-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tour-btn-primary {
+  background: rgba(var(--accent-active-rgb), 0.18);
+  border-color: rgba(var(--accent-active-rgb), 0.42);
+  color: var(--text-primary);
+}
+
+.tour-btn-primary:hover {
+  background: rgba(var(--accent-active-rgb), 0.28);
+}
+
+/* Tour tooltip close button */
+.tour-tooltip-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  padding: 2px 6px;
+  line-height: 1;
+}
+
+.tour-tooltip-close:hover {
+  color: var(--text-secondary);
+}
+
+@keyframes tour-ring-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgba(var(--accent-active-rgb), 0.12),
+      0 0 14px rgba(var(--accent-active-rgb), 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(var(--accent-active-rgb), 0.2),
+      0 0 18px rgba(var(--accent-active-rgb), 0.28);
+  }
+}
+
+/* Elevated panels during tour (settings, info) — visible but non-interactive */
+.tour-elevated-panel {
+  z-index: 2504 !important;
+  position: relative;
+}
+
+.tour-elevated-panel > .settings-overlay {
+  z-index: 2504;
+  background: transparent;
+  pointer-events: none;
+}
+
+.tour-elevated-panel > .settings-overlay > .settings-panel,
+.tour-elevated-panel > .settings-overlay > .info-panel {
+  z-index: 2505;
+  pointer-events: none;
+}
+
+/* Elevate menus during tour — visible but non-interactive */
+.quick-tab-menu.tour-elevated-menu,
+.repo-browser-popover.tour-elevated-menu {
+  z-index: 2504;
+  pointer-events: none;
+}
+
+/* Mock document viewer for tour */
+.terminal-area:has(.tour-mock-doc-viewer) {
+  display: flex;
+  flex-direction: row;
+}
+
+.tour-mock-doc-viewer {
+  width: 40%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--bg-deep);
+  position: relative;
+  z-index: 2;
+  order: 2;
+  pointer-events: none;
+}
+
+.tour-mock-doc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sidebar);
+}
+
+.tour-mock-doc-title {
+  font-size: 12px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.tour-mock-doc-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.tour-mock-doc-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: default;
+}
+
+.tour-mock-doc-content {
+  padding: 16px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.tour-mock-doc-line {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+.tour-mock-doc-line-muted {
+  opacity: 0;
+}
+

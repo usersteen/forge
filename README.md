@@ -1,8 +1,8 @@
 # Forge
 
-**Attention management for parallel AI coding agents.**
+**A desktop workstation for parallel AI coding.**
 
-Run 5, 10, 20 Claude Code or Codex terminals at once. Forge tells you which one needs you right now — with live status detection, audio cues, and a heat streak that rewards your response time with escalating visual feedback.
+Run 5, 10, 20 Claude Code or Codex terminals at once, organized by project. Forge tells you which one is waiting on you — live status detection, audio cues, and a heat system that warms the interface as you stay in flow.
 
 Windows + macOS. Early preview.
 
@@ -18,11 +18,13 @@ Windows + macOS. Early preview.
 
 **Project groups** — Organize terminals by repo or workstream. Context-switch without losing state.
 
-**Server tabs** — Mark long-running processes (dev servers, watchers) separately from agent terminals. Forge tracks their status independently.
+**Five tab types** — Claude Code and Codex launch their agents on open. Dev tabs hold servers and watchers (with a suggested start command from `package.json`). Design tabs embed a localhost preview. Blank is a plain shell.
 
 **Repo context + markdown editor** — Bind a repo, browse files, and edit markdown side-by-side with your terminal.
 
-**Themes** — Multiple built-in themes, each with heat-aware color progressions.
+**Design previews with element comments** — Click any element in a Design tab, write a note, and Forge opens a Claude or Codex tab with the comment pre-filled as the prompt.
+
+**Themes** — Forge, Frost, Void, Spore — each with its own heat ramp, glow, and particle style.
 
 **Audio + visual alerts** — Sound and notification cues the moment an agent needs input.
 
@@ -30,9 +32,11 @@ Windows + macOS. Early preview.
 
 ## Quick Start
 
-1. Create a project group and bind it to a local repo.
-2. Open a terminal tab and start your coding agent.
-3. Forge handles the rest — status, alerts, and session state across all your terminals.
+1. Point Forge at your repos: Settings › General › Repos Folder.
+2. Click **+** in the sidebar to add a project from that folder.
+3. Click **+** in the tab bar to open a Claude Code or Codex tab. Forge handles the rest — status, alerts, and session state.
+
+The in-app **Guide** (ⓘ, bottom-left) is the compact reference: the operating model, tab types, status colors, heat, and shortcuts.
 
 ## Limitations
 
@@ -68,4 +72,6 @@ Testing the preview? The most useful feedback right now: install friction, first
 
 ## Docs
 
+- [`docs/product/source-of-truth.md`](docs/product/source-of-truth.md) - positioning, naming canon, and per-surface copy rules
 - [`docs/showcase-staging-guide.md`](docs/showcase-staging-guide.md) - how to stage real Forge scenes for screenshots and demo videos
+- [`archive/guided-tour/`](archive/guided-tour/README.md) - the retired overlay tour, kept intact with re-enable steps

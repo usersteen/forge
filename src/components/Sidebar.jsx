@@ -20,7 +20,6 @@ import InfoPanel from "./InfoPanel";
 import NewProjectMenu from "./NewProjectMenu";
 import { Tooltip } from "./Tooltip";
 import WelcomeModal from "./WelcomeModal";
-import GuidedTour from "./GuidedTour";
 import { getDefaultShowcaseSceneId } from "../demo/showcaseScenes";
 import { getTabRecencyAnchor, getTabStatusSummary } from "../utils/tabStatusSummary";
 
@@ -321,8 +320,6 @@ export default function Sidebar() {
   const [blockedCloseGroup, setBlockedCloseGroup] = useState(null);
   const tourActive = useForgeStore((s) => s.tourActive);
   const tourExpandedPanel = useForgeStore((s) => s.tourExpandedPanel);
-  const storeTourStart = useForgeStore((s) => s.startTour);
-  const storeTourEnd = useForgeStore((s) => s.endTour);
   const {
     surface: contextMenu,
     clearSurface: clearContextMenu,
@@ -364,15 +361,6 @@ export default function Sidebar() {
     setShowWelcome(false);
   }, []);
   const closeNewProjectMenu = useCallback(() => hideNewProjectMenu(), [hideNewProjectMenu]);
-  const startTour = useCallback(() => {
-    setShowWelcome(false);
-    setWelcomeExiting(false);
-    setShowInfo(false);
-    setShowSettings(false);
-    setShowThemeLab(false);
-    storeTourStart();
-  }, [storeTourStart]);
-  const closeTour = useCallback(() => storeTourEnd(), [storeTourEnd]);
 
   const heatStage = useEffectiveHeatStage();
   const logoFill = getThemeHeatColor(theme, heatStage);
@@ -607,15 +595,13 @@ export default function Sidebar() {
           exiting={welcomeExiting}
           onClose={closeWelcome}
           onExited={onWelcomeExited}
-          onStartTour={startTour}
         />
       )}
       {showInfo && (
         <div className={tourActive ? "tour-elevated-panel" : ""}>
-          <InfoPanel onClose={tourActive ? NOOP : closeInfo} onExited={onInfoExited} exiting={infoExiting} onStartTour={tourActive ? undefined : startTour} />
+          <InfoPanel onClose={tourActive ? NOOP : closeInfo} onExited={onInfoExited} exiting={infoExiting} />
         </div>
       )}
-      {tourActive && <GuidedTour onClose={closeTour} />}
       {showSettings && (
         <div className={tourActive ? "tour-elevated-panel" : ""}>
           <Settings onClose={tourActive ? NOOP : closeSettings} onExited={onSettingsExited} exiting={settingsExiting} />

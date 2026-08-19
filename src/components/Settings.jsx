@@ -15,16 +15,6 @@ function AppearanceIcon() {
   );
 }
 
-function SoundIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polygon points="11 5 6 9 3 9 3 15 6 15 11 19 11 5" />
-      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-    </svg>
-  );
-}
-
 function HeatIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -33,19 +23,37 @@ function HeatIcon() {
   );
 }
 
-function PathsIcon() {
+function GeneralIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9z" />
+      <line x1="4" y1="6" x2="20" y2="6" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="18" x2="20" y2="18" />
+      <circle cx="9" cy="6" r="2" fill="var(--bg-sidebar)" />
+      <circle cx="15" cy="12" r="2" fill="var(--bg-sidebar)" />
+      <circle cx="8" cy="18" r="2" fill="var(--bg-sidebar)" />
+    </svg>
+  );
+}
+
+function SupportIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="4" />
+      <line x1="4.93" y1="4.93" x2="9.17" y2="9.17" />
+      <line x1="14.83" y1="14.83" x2="19.07" y2="19.07" />
+      <line x1="14.83" y1="9.17" x2="19.07" y2="4.93" />
+      <line x1="4.93" y1="19.07" x2="9.17" y2="14.83" />
     </svg>
   );
 }
 
 const CATEGORIES = [
-  { id: "appearance", label: "Appearance", icon: AppearanceIcon },
-  { id: "sound", label: "Sound", icon: SoundIcon },
-  { id: "heat", label: "Heat", icon: HeatIcon },
-  { id: "paths", label: "Paths", icon: PathsIcon },
+  { id: "general", label: "General", icon: GeneralIcon, blurb: "Where your repos live, alert volume, and startup." },
+  { id: "appearance", label: "Appearance", icon: AppearanceIcon, blurb: "Theme, effects, and how the sidebar reads." },
+  { id: "heat", label: "Heat", icon: HeatIcon, blurb: "How fast the forge warms and cools." },
+  { id: "support", label: "Support", icon: SupportIcon, blurb: "Diagnostics export and build info." },
 ];
 
 const PROJECT_MENU_DETAIL_OPTIONS = [
@@ -111,13 +119,7 @@ function AppearanceSection({ onClose }) {
   const setFxEnabled = useForgeStore((s) => s.setFxEnabled);
   const setShowProviderBadge = useForgeStore((s) => s.setShowProviderBadge);
   const setProjectMenuDetail = useForgeStore((s) => s.setProjectMenuDetail);
-  const setDemoHeatStage = useForgeStore((s) => s.setDemoHeatStage);
   const themeOptions = getThemeOptions();
-
-  const launchDemo = () => {
-    setDemoHeatStage(0);
-    onClose?.();
-  };
 
   return (
     <>
@@ -155,7 +157,7 @@ function AppearanceSection({ onClose }) {
       <div className="settings-row-inline">
         <div>
           <label>Effects</label>
-          <span className="settings-hint">Particle effects and glow animations.</span>
+          <span className="settings-hint">Particle effects and glow animations as the forge heats up.</span>
         </div>
         <button
           type="button"
@@ -164,20 +166,8 @@ function AppearanceSection({ onClose }) {
           aria-label={fxEnabled ? "Disable effects" : "Enable effects"}
         />
       </div>
-      <div className="settings-row-inline">
-        <div>
-          <label>Provider Badge</label>
-          <span className="settings-hint">Show a CL / CX chip on the active tab.</span>
-        </div>
-        <button
-          type="button"
-          className={`settings-toggle${showProviderBadge ? " settings-toggle-on" : ""}`}
-          onClick={() => setShowProviderBadge(!showProviderBadge)}
-          aria-label={showProviderBadge ? "Hide provider badge" : "Show provider badge"}
-        />
-      </div>
       <div className="settings-row">
-        <label>Project Menu</label>
+        <label>Sidebar Density</label>
         <div className="settings-project-menu-grid">
           {PROJECT_MENU_DETAIL_OPTIONS.map((option) => {
             const active = projectMenuDetail === option.value;
@@ -201,29 +191,32 @@ function AppearanceSection({ onClose }) {
       </div>
       <div className="settings-row-inline">
         <div>
-          <label>Demo Mode</label>
-          <span className="settings-hint">Preview heat stages, themes, and particle versions live. Press Esc to exit.</span>
+          <label>Provider Badge</label>
+          <span className="settings-hint">Show a CL / CX chip on the active tab.</span>
         </div>
         <button
           type="button"
-          className="settings-path-save"
-          onClick={launchDemo}
-        >
-          Enter
-        </button>
+          className={`settings-toggle${showProviderBadge ? " settings-toggle-on" : ""}`}
+          onClick={() => setShowProviderBadge(!showProviderBadge)}
+          aria-label={showProviderBadge ? "Hide provider badge" : "Show provider badge"}
+        />
       </div>
     </>
   );
 }
 
-function SoundSection() {
+function GeneralSection() {
   const soundVolume = useForgeStore((s) => s.soundVolume);
   const setSoundVolume = useForgeStore((s) => s.setSoundVolume);
+  const showWelcomeOnLaunch = useForgeStore((s) => s.showWelcomeOnLaunch);
+  const setShowWelcomeOnLaunch = useForgeStore((s) => s.setShowWelcomeOnLaunch);
 
   return (
     <>
+      <ReposFolderRow />
+
       <div className="settings-row">
-        <label>Volume</label>
+        <label>Alert Volume</label>
         <div className="settings-time-row">
           <input
             type="range"
@@ -235,13 +228,27 @@ function SoundSection() {
           />
           <span className="settings-time-label">{soundVolume === 0 ? "Muted" : `${soundVolume}%`}</span>
         </div>
-        <span className="settings-hint">Plays a sound when a tab starts waiting. Quieter for the active tab when Forge is focused.</span>
+        <span className="settings-hint">Plays a sound when a background tab starts waiting for input. Quieter for the active tab while Forge is focused.</span>
+      </div>
+
+      <div className="settings-row-inline">
+        <div>
+          <label>Welcome Screen</label>
+          <span className="settings-hint">Show the welcome dialog when Forge launches.</span>
+        </div>
+        <button
+          type="button"
+          className={`settings-toggle${showWelcomeOnLaunch ? " settings-toggle-on" : ""}`}
+          onClick={() => setShowWelcomeOnLaunch(!showWelcomeOnLaunch)}
+          aria-label={showWelcomeOnLaunch ? "Hide welcome screen on launch" : "Show welcome screen on launch"}
+        />
       </div>
     </>
   );
 }
 
-function HeatSection() {
+function HeatSection({ onClose }) {
+  const setDemoHeatStage = useForgeStore((s) => s.setDemoHeatStage);
   const storeStreakTimer = useForgeStore((s) => s.streakTimer);
   const storeCooldownTimer = useForgeStore((s) => s.cooldownTimer);
   const storeTabRecency = useForgeStore((s) => s.tabRecencyMinutes);
@@ -272,10 +279,15 @@ function HeatSection() {
   const updateStreak = (min, sec) => setLocalStreak((min * 60 + sec) * 1000);
   const updateCooldown = (min, sec) => setLocalCooldown((min * 60 + sec) * 1000);
 
+  const launchDemo = () => {
+    setDemoHeatStage(0);
+    onClose?.();
+  };
+
   return (
     <>
       <p className="settings-description">
-        Respond to waiting tabs quickly to build heat. Keep your streak going to stay hot. Stop responding and the forge cools down.
+        Heat is momentum. Responding to waiting tabs warms the interface through six stages; step away and it cools. These windows set the pace.
       </p>
       <div className="settings-row">
         <label>Streak Timer</label>
@@ -348,11 +360,25 @@ function HeatSection() {
       >
         {isDirty ? "Save" : "Saved"}
       </button>
+
+      <div className="settings-row-inline">
+        <div>
+          <label>Demo Mode</label>
+          <span className="settings-hint">Step through every heat stage, theme, and particle style live. Press Esc to exit.</span>
+        </div>
+        <button
+          type="button"
+          className="settings-path-save"
+          onClick={launchDemo}
+        >
+          Enter Demo
+        </button>
+      </div>
     </>
   );
 }
 
-function PathsSection() {
+function ReposFolderRow() {
   const reposRootPath = useForgeStore((s) => s.reposRootPath);
   const setReposRootPath = useForgeStore((s) => s.setReposRootPath);
   const [localPath, setLocalPath] = useState(reposRootPath || "");
@@ -408,11 +434,28 @@ function PathsSection() {
   );
 }
 
+function SupportSection() {
+  return (
+    <>
+      <DiagnosticsPanel />
+      <div className="settings-row settings-row-build">
+        <label>Build</label>
+        <div className="settings-about-grid">
+          <span className="settings-about-key">Version</span>
+          <span className="settings-about-value">Forge v{__APP_VERSION__}</span>
+          <span className="settings-about-key">Config</span>
+          <span className="settings-about-value"><code>~/.forge/config.json</code></span>
+        </div>
+      </div>
+    </>
+  );
+}
+
 const SECTIONS = {
+  general: GeneralSection,
   appearance: AppearanceSection,
-  sound: SoundSection,
   heat: HeatSection,
-  paths: PathsSection,
+  support: SupportSection,
 };
 
 function DiagnosticsPanel() {
@@ -479,7 +522,7 @@ function DiagnosticsPanel() {
     <div className="settings-support-panel">
       <div className="settings-support-header">
         <div>
-          <label>Support Diagnostics</label>
+          <label>Diagnostics</label>
           <span className="settings-hint">
             Exports recent status transitions and tab snapshots for debugging. No terminal transcript or file contents are included.
           </span>
@@ -519,9 +562,10 @@ function DiagnosticsPanel() {
 
 export default function Settings({ onClose, exiting, onExited }) {
   useEscapeKey(onClose);
-  const [activeCategory, setActiveCategory] = useState("appearance");
+  const [activeCategory, setActiveCategory] = useState("general");
   const [isReady, setIsReady] = useState(false);
   const ActiveSection = SECTIONS[activeCategory];
+  const activeMeta = CATEGORIES.find((cat) => cat.id === activeCategory);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setIsReady(true));
@@ -575,9 +619,12 @@ export default function Settings({ onClose, exiting, onExited }) {
               </button>
             ))}
           </nav>
-          <div className="settings-content">
+          <div className="settings-content" key={activeCategory}>
+            <div className="settings-content-intro">
+              <h2 className="settings-content-title">{activeMeta?.label}</h2>
+              <p className="settings-content-blurb">{activeMeta?.blurb}</p>
+            </div>
             <ActiveSection onClose={onClose} />
-            <DiagnosticsPanel />
           </div>
         </div>
       </div>

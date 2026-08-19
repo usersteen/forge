@@ -1,6 +1,6 @@
 # Forge Source Of Truth
 
-Last updated: 2026-04-09
+Last updated: 2026-08-19
 Status: Draft for first public launch
 
 ## Purpose
@@ -12,9 +12,10 @@ Use it to keep the following in sync:
 - landing page
 - README
 - in-app welcome flow
-- info panel
-- guided tour
+- info panel (the Guide)
 - GitHub release copy
+
+The guided tour was retired in August 2026 (archived at `archive/guided-tour/`); the Guide's Overview tab now carries its job.
 
 This is not a changelog and not a feature backlog. It defines what Forge is, how it should feel, what it should claim publicly, and how each surface should express that truth.
 
@@ -222,14 +223,15 @@ These names must stay consistent everywhere:
 - Forge
 - Claude Code
 - Codex
-- Server
+- Dev (tab type; "Server Terminal" in the tab context menu)
+- Design (tab type; localhost preview with element comments)
 - Blank
 - Forge theme
-- Ice theme
+- Frost theme
 - Void theme
-- Grass theme
+- Spore theme
 
-Do not alternate `Ice/Frost` or `Grass/Spore` across surfaces.
+Do not alternate `Ice/Frost` or `Grass/Spore` across surfaces — the shipped labels are Frost and Spore.
 
 ## Messaging Hierarchy
 
@@ -326,7 +328,7 @@ The welcome flow should answer:
 - what a tab is
 - what to do first
 
-### Info panel
+### Info panel (the Guide)
 
 Job:
 
@@ -339,18 +341,11 @@ Rules:
 - no vague marketing lines
 - only mention things the user can find in the app right now
 
-### Guided tour
+Structure (as shipped): Overview (brand band, one-line description, the model — Project / Tab / Status / Heat — and three first steps) · Projects & Tabs · Status & Alerts · Heat & Themes · Shortcuts. Every section is key/value rows or a small legend; no long prose.
 
-Job:
+### Guided tour (retired)
 
-- teach interaction
-
-Rules:
-
-- explain visible UI only
-- keep copy short
-- do not carry brand positioning burden
-- do not promise docs or concepts that are not present in the current UI
+The overlay tour is archived, not deleted. If it returns, its rules are: explain visible UI only, keep copy short, do not carry brand positioning burden.
 
 ### GitHub release notes
 
@@ -430,7 +425,6 @@ After this document is approved, update surfaces in this order:
 1. landing page
 2. README
 3. welcome flow
-4. info panel
-5. guided tour
+4. info panel (the Guide)
 
 This order matters because the landing page and README define the public and practical story; the in-app surfaces should then inherit the same language.

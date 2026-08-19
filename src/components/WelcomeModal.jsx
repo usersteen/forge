@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import useForgeStore from "../store/useForgeStore";
 import useEscapeKey from "../hooks/useEscapeKey";
-import ForgeWordmark from "./ForgeWordmark";
-import ParticleLayer from "./ParticleLayer";
-import { getThemeHeatColor, getThemeTokens } from "../utils/themes";
+import BrandHeader from "./BrandHeader";
+import { getThemeTokens } from "../utils/themes";
 
 const WELCOME_HEAT = 3;
 
-export default function WelcomeModal({ onClose, onExited, onStartTour, exiting = false }) {
+export default function WelcomeModal({ onClose, onExited, exiting = false }) {
   useEscapeKey(onClose);
   const showWelcomeOnLaunch = useForgeStore((state) => state.showWelcomeOnLaunch);
   const setShowWelcomeOnLaunch = useForgeStore((state) => state.setShowWelcomeOnLaunch);
@@ -26,28 +25,9 @@ export default function WelcomeModal({ onClose, onExited, onStartTour, exiting =
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const { logoFill, headerVars, modalVars } = useMemo(() => {
+  const modalVars = useMemo(() => {
     const tokens = getThemeTokens(theme, WELCOME_HEAT);
-    return {
-      logoFill: getThemeHeatColor(theme, WELCOME_HEAT),
-      headerVars: {
-        "--heat-current": tokens["--heat-current"],
-        "--heat-current-rgb": tokens["--heat-current-rgb"],
-        "--heat-3-rgb": tokens["--heat-3-rgb"],
-        "--heat-4-rgb": tokens["--heat-4-rgb"],
-        "--heat-5-rgb": tokens["--heat-5-rgb"],
-        "--header-glow-opacity": tokens["--header-glow-opacity"],
-        "--header-glow-shadow": tokens["--header-glow-shadow"],
-        "--header-glow-border": tokens["--header-glow-border"],
-        "--header-bloom": tokens["--header-bloom"],
-        "--header-bloom-opacity": tokens["--header-bloom-opacity"],
-        "--header-bloom-blur": tokens["--header-bloom-blur"],
-        "--logo-glow-filter": tokens["--logo-glow-filter"],
-      },
-      modalVars: {
-        "--welcome-border": tokens["--heat-current"],
-      },
-    };
+    return { "--welcome-border": tokens["--heat-current"] };
   }, [theme]);
 
   const commitPath = () => {
@@ -97,20 +77,23 @@ export default function WelcomeModal({ onClose, onExited, onStartTour, exiting =
         style={modalVars}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="welcome-header" style={headerVars}>
-          <ParticleLayer location="header" heatOverride={WELCOME_HEAT} />
-          <div className="welcome-wordmark">
-            <ForgeWordmark fill={logoFill} />
-            <span className="welcome-version">v{__APP_VERSION__}</span>
-          </div>
-          <button type="button" className="settings-close" onClick={handleClose}>
-            ✕
-          </button>
-        </div>
+        <BrandHeader
+          heat={WELCOME_HEAT}
+          version={__APP_VERSION__}
+          right={
+            <button type="button" className="settings-close" onClick={handleClose}>
+              ✕
+            </button>
+          }
+        />
 
         <div className="welcome-body">
           <p className="welcome-tagline">
-            Multi-session terminal manager for AI coding agents.
+            A desktop workstation for parallel AI coding.
+          </p>
+          <p className="welcome-copy">
+            Projects hold tabs. Each tab is a terminal — Claude Code, Codex, a dev server, or a shell.
+            Forge shows which tab is waiting on you.
           </p>
 
           <div className="welcome-repos-row">
@@ -150,19 +133,6 @@ export default function WelcomeModal({ onClose, onExited, onStartTour, exiting =
           </div>
 
           <div className="welcome-actions">
-            {onStartTour && (
-              <button
-                type="button"
-                className="welcome-action"
-                onClick={() => {
-                  if (localPath.trim()) setReposRootPath(localPath.trim());
-                  onClose();
-                  onStartTour();
-                }}
-              >
-                Take a Tour
-              </button>
-            )}
             <button type="button" className="welcome-action welcome-action-primary" onClick={handleClose}>
               Start Using Forge
             </button>

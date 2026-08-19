@@ -59,6 +59,17 @@ See FORGE_PLAN.md for full architecture and spec.
 - [x] Submit auto-spawns a new Claude or Codex tab in the same group, prompt prefilled from `~/.forge/comments/<id>.txt`
 - [x] Provider chosen per-comment in the composer (radio segmented control)
 
+### Session 6: Menus + Guide Refresh
+- [x] Settings reorganized: General (repos folder, alert volume, welcome on launch) · Appearance (theme, effects, sidebar density, provider badge) · Heat (timers, demo mode) · Support (diagnostics, build)
+- [x] Guide (ⓘ) rebuilt as the in-app reference: Overview · Projects & Tabs · Status & Alerts · Heat & Themes · Shortcuts
+- [x] Shared `BrandHeader` (heat-glow wordmark band) used by the Welcome modal and the Guide overview
+- [x] Guided tour retired → `archive/guided-tour/` (outside `src/`, not bundled; README has re-enable steps). Store slice + `data-tour` attributes remain as inert plumbing.
+
+## Reference Surfaces
+- **Settings** (`src/components/Settings.jsx`) and **Guide** (`src/components/InfoPanel.jsx`) share the `.settings-panel` chrome: left nav + scrollable content, sized `min(760px|860px, 100vw − 48px)`.
+- Copy rules for the Guide, Welcome, and README live in `docs/product/source-of-truth.md` — the Guide is a practical reference, not a marketing surface; heat is described as momentum, never pressure.
+- Naming canon in the UI: tab types are **Claude Code, Codex, Dev, Design, Blank**; themes are **Forge, Frost, Void, Spore**.
+
 ## Key Decisions
 - Cross-platform (Windows + macOS), built for personal use
 - Platform-aware shell: PowerShell on Windows, user's $SHELL (or /bin/zsh) on macOS

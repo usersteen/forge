@@ -18,7 +18,9 @@ import { Tooltip } from "./Tooltip";
 import { getTabRecencyAnchor } from "../utils/tabStatusSummary";
 
 
-const appWindow = getCurrentWindow();
+// Showcase scenes also run in a normal browser so the real app UI can be
+// captured for product documentation and the landing page.
+const appWindow = window.__TAURI_INTERNALS__ ? getCurrentWindow() : null;
 const IS_MACOS = navigator.platform.startsWith("Mac");
 const TAB_EXIT_DURATION_MS = 135;
 
@@ -217,7 +219,7 @@ export default function TabBar({ onRefreshWorkspace }) {
 
   // Sync fullscreen state with OS (e.g. user clicks macOS green button)
   useEffect(() => {
-    if (!IS_MACOS) return;
+    if (!IS_MACOS || !appWindow) return;
     const unlisten = appWindow.onResized(() => {
       appWindow.isFullscreen().then(setIsFullscreen);
     });
@@ -295,6 +297,7 @@ export default function TabBar({ onRefreshWorkspace }) {
 
   // Sync tour-driven panel expansion
   useEffect(() => {
+    if (showcaseActive) return;
     if (!tourActive) {
       clearNewTabMenu();
       clearRepoPanel();
@@ -311,13 +314,13 @@ export default function TabBar({ onRefreshWorkspace }) {
       return;
     }
     clearRepoPanel();
-  }, [clearNewTabMenu, clearRepoPanel, openNewTabMenu, openRepoPanel, tourActive, tourExpandedPanel]);
+  }, [clearNewTabMenu, clearRepoPanel, openNewTabMenu, openRepoPanel, showcaseActive, tourActive, tourExpandedPanel]);
 
   useEffect(() => {
     clearContextMenu();
     clearNewTabMenu();
-    clearRepoPanel();
-  }, [activeGroupId, clearContextMenu, clearNewTabMenu, clearRepoPanel]);
+    if (!showcaseActive) clearRepoPanel();
+  }, [activeGroupId, clearContextMenu, clearNewTabMenu, clearRepoPanel, showcaseActive]);
 
   const NOOP = useCallback(() => {}, []);
 
@@ -331,7 +334,7 @@ export default function TabBar({ onRefreshWorkspace }) {
         if (event.target.closest(".tab-bar-leading, .tab, .tab-add, .window-control, button, input")) {
           return;
         }
-        appWindow.startDragging();
+        appWindow?.startDragging();
       }}
     >
       <ParticleLayer location="tabbar" />
@@ -420,15 +423,15 @@ export default function TabBar({ onRefreshWorkspace }) {
         <div className="window-controls">
           {!IS_MACOS && (
             <>
-              <button className="window-control window-minimize" onClick={() => appWindow.minimize()} aria-label="Minimize">&#x2013;</button>
-              <button className="window-control window-maximize" onClick={() => appWindow.toggleMaximize()} aria-label="Maximize">&#x25A1;</button>
+              <button className="window-control window-minimize" onClick={() => appWindow?.minimize()} aria-label="Minimize">&#x2013;</button>
+              <button className="window-control window-maximize" onClick={() => appWindow?.toggleMaximize()} aria-label="Maximize">&#x25A1;</button>
             </>
           )}
           {IS_MACOS && isFullscreen && (
             <button
               className="window-control window-fullscreen"
               onClick={async () => {
-                await appWindow.setFullscreen(false);
+                await appWindow?.setFullscreen(false);
                 setIsFullscreen(false);
               }}
               aria-label="Exit Fullscreen"
@@ -437,7 +440,7 @@ export default function TabBar({ onRefreshWorkspace }) {
               {"\u29C9"}
             </button>
           )}
-          <button className="window-control window-close" onClick={() => appWindow.close()} aria-label="Close">&#x2715;</button>
+          <button className="window-control window-close" onClick={() => appWindow?.close()} aria-label="Close">&#x2715;</button>
         </div>
       )}
       {contextMenu && (

@@ -1,5 +1,6 @@
 import useForgeStore from "../store/useForgeStore";
 import ShowcaseTerminal from "./ShowcaseTerminal";
+import ShowcaseDesignPreview from "./ShowcaseDesignPreview";
 import Terminal from "./Terminal";
 import PreviewTab from "./PreviewTab";
 import EmptyGroupPicker from "./EmptyGroupPicker";
@@ -39,7 +40,9 @@ export default function TerminalArea() {
               zIndex: isActive ? 1 : 0,
             }}
           >
-            {showcaseActive ? (
+            {showcaseActive && tab.type === "preview" ? (
+              <ShowcaseDesignPreview tabId={tab.id} isActive={isActive} />
+            ) : showcaseActive ? (
               <ShowcaseTerminal tabId={tab.id} isActive={isActive} />
             ) : tab.type === "preview" ? (
               <PreviewTab tabId={tab.id} isActive={isActive} initialUrl={tab.url} />

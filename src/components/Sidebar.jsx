@@ -28,7 +28,7 @@ const loadThemeLab = themeLabModules["./ThemeLab.jsx"] ?? themeLabModules["./The
 const ThemeLab = loadThemeLab ? lazy(loadThemeLab) : null;
 
 
-const appWindow = getCurrentWindow();
+const appWindow = window.__TAURI_INTERNALS__ ? getCurrentWindow() : null;
 const SIDEBAR_TAB_EXIT_DURATION_MS = 190;
 
 function CloseIcon() {
@@ -373,9 +373,9 @@ export default function Sidebar() {
 
 
   useEffect(() => {
-    if (!configLoaded) return;
+    if (!configLoaded || showcaseActive) return;
     if (import.meta.env.DEV || showWelcomeOnLaunch) setShowWelcome(true);
-  }, [configLoaded, showWelcomeOnLaunch]);
+  }, [configLoaded, showcaseActive, showWelcomeOnLaunch]);
 
   useEffect(() => {
     setWelcomeModalVisible(showWelcome || welcomeExiting);
@@ -416,7 +416,7 @@ export default function Sidebar() {
 
   return (
     <div className="sidebar" data-tour="sidebar">
-      <div className={headerClasses} data-tour="sidebar-header" onMouseDown={() => appWindow.startDragging()}>
+      <div className={headerClasses} data-tour="sidebar-header" onMouseDown={() => appWindow?.startDragging()}>
         <ParticleLayer location="header" />
 
         <div className={`sidebar-logo${logoHeatClass}`}>

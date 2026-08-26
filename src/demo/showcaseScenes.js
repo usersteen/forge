@@ -644,10 +644,331 @@ function buildRepoExplorerScene() {
   };
 }
 
+function buildDesignHandoffScene() {
+  const stamp = nowOffsets();
+
+  return {
+    id: "design-handoff",
+    kicker: "Design Handoff",
+    title: "Comment on the page and hand the exact element back to an agent.",
+    summary: "A real Design tab with comment mode active, a selected element, and the Forge composer ready to open a Codex tab in the same project.",
+    feature: "Design",
+    theme: "forge",
+    heatStage: 4,
+    fxEnabled: true,
+    repoExplorerOpen: false,
+    groups: [
+      {
+        id: "scene-design",
+        name: "Client Site",
+        activeTabId: "scene-design-preview",
+        rootPath: "C:/Users/tenis/Documents/GitHub/client-site",
+        explorerVisible: true,
+        inspectorVisible: true,
+        selectedPath: null,
+        openDocuments: [],
+        activeDocumentPath: null,
+        activeSurface: "terminal",
+        readerWidth: 0.4,
+        lastIndexedAt: stamp.now,
+        worktreeParentId: null,
+        gitBranch: "feat/landing-polish",
+        gitCommonDir: "C:/Users/tenis/Documents/GitHub/client-site/.git",
+        tabs: [
+          {
+            id: "scene-design-server",
+            name: "Dev",
+            cwd: "C:/Users/tenis/Documents/GitHub/client-site",
+            status: "idle",
+            statusTitle: "",
+            waitingReason: null,
+            type: "server",
+            provider: "unknown",
+            manuallyRenamed: true,
+            suggestedServerName: "localhost:5173",
+            waitingSince: null,
+            heatWaitingSince: null,
+            lastEngagedAt: stamp.warm,
+            launchCommand: null,
+          },
+          {
+            id: "scene-design-preview",
+            name: "Design",
+            cwd: "C:/Users/tenis/Documents/GitHub/client-site",
+            status: "idle",
+            statusTitle: "",
+            waitingReason: null,
+            type: "preview",
+            provider: "unknown",
+            manuallyRenamed: true,
+            suggestedServerName: "",
+            waitingSince: null,
+            heatWaitingSince: null,
+            lastEngagedAt: stamp.hot,
+            launchCommand: null,
+            url: "http://localhost:5173",
+          },
+          {
+            id: "scene-design-codex",
+            name: "Landing Polish",
+            cwd: "C:/Users/tenis/Documents/GitHub/client-site",
+            status: "working",
+            statusTitle: "Applying element comment",
+            waitingReason: null,
+            type: "ai",
+            provider: "codex",
+            manuallyRenamed: true,
+            suggestedServerName: "",
+            waitingSince: null,
+            heatWaitingSince: null,
+            lastEngagedAt: stamp.hot,
+            launchCommand: null,
+          },
+        ],
+      },
+    ],
+    activeGroupId: "scene-design",
+    workspaceByGroup: {
+      "scene-design": {
+        status: "ready",
+        error: "",
+        rootPath: "C:/Users/tenis/Documents/GitHub/client-site",
+        tree: [
+          dir("src", [file("src/App.jsx", "text"), file("src/styles.css", "text")]),
+          file("README.md", "markdown"),
+        ],
+        recentImages: [],
+        recentImagesStatus: "idle",
+        recentImagesError: "",
+      },
+    },
+    documentStateByGroup: {
+      "scene-design": {},
+    },
+    terminalScreensByTab: {
+      "scene-design-server": makeTerminalScreen({
+        sessionLabel: "server",
+        pathLabel: "client-site",
+        command: "npm run dev",
+        lines: [
+          { tone: "success", text: "Local:   http://localhost:5173/" },
+          { tone: "dim", text: "ready in 284ms" },
+        ],
+      }),
+      "scene-design-codex": makeTerminalScreen({
+        sessionLabel: "codex",
+        pathLabel: "client-site",
+        command: "codex",
+        lines: [
+          { tone: "section", text: "Element comment" },
+          { tone: "working", text: "Making the hero action visually primary..." },
+          { tone: "dim", text: "Source: button.hero-action from the Design tab" },
+        ],
+        footer: "Working in the same project context",
+      }),
+    },
+    previewScreensByTab: {
+      "scene-design-preview": {
+        scripted: true,
+        url: "http://localhost:5173",
+        heading: "Digital products with a point of view.",
+        body: "Strategy, interface design, and engineering for teams building tools that deserve to feel considered.",
+        targetLabel: "Start a project",
+        tabLabel: "Make CTA primary",
+        comment: "Give this action more visual weight without making the hero louder.",
+      },
+    },
+    notes: [
+      "Use this when explaining the Design comment-to-agent workflow.",
+      "Capture mode freezes the scene with the exact picker composer visible.",
+      "Review mode loops one sequence: enable comment mode, select the element, open the composer, then confirm the handoff.",
+    ],
+    captureNotes: "Use capture=1 for the stable composer frame. Keep the selected action and composer fully visible.",
+  };
+}
+
+function buildV7ContainedScene() {
+  const scene = buildHeroOverviewScene();
+  const primary = scene.groups[0];
+  const secondary = scene.groups[1];
+  const documentState = Object.values(scene.documentStateByGroup[primary.id])[0];
+
+  scene.id = "v7-focus-contained";
+  scene.kicker = "Focused Work";
+  scene.title = "One project contains the agents, processes, and context moving through it.";
+  scene.summary = "The first v7 frame establishes parallel work without turning status monitoring into the product story.";
+  scene.heatStage = 2;
+
+  primary.name = "Client Site";
+  primary.rootPath = "C:/Users/tenis/Documents/GitHub/client-site";
+  primary.gitBranch = "feat/northstar-launch";
+  primary.gitCommonDir = "C:/Users/tenis/Documents/GitHub/client-site/.git";
+  primary.tabs[0].name = "Dev";
+  primary.tabs[1].name = "Copy Pass";
+  primary.tabs[2].name = "Landing Build";
+  primary.tabs.forEach((tab) => { tab.cwd = primary.rootPath; });
+
+  secondary.name = "API";
+  secondary.rootPath = "C:/Users/tenis/Documents/GitHub/northstar-api";
+  secondary.gitBranch = "feat/session-auth";
+  secondary.gitCommonDir = "C:/Users/tenis/Documents/GitHub/northstar-api/.git";
+  secondary.tabs[0].name = "Auth Review";
+  secondary.tabs[1].name = "Tests";
+  secondary.tabs.forEach((tab) => { tab.cwd = secondary.rootPath; });
+
+  scene.workspaceByGroup[primary.id].rootPath = primary.rootPath;
+  scene.workspaceByGroup[primary.id].tree = [
+    dir("docs", [file("docs/launch-plan.md", "markdown")]),
+    dir("src", [file("src/App.jsx", "text"), file("src/styles.css", "text")]),
+    file("README.md", "markdown"),
+  ];
+  scene.workspaceByGroup[secondary.id].rootPath = secondary.rootPath;
+
+  documentState.payload.content = [
+    "# Northstar Launch",
+    "",
+    "## Current focus",
+    "",
+    "- Make the primary action unmistakable.",
+    "- Keep the page quiet around the work.",
+    "",
+    "## In motion",
+    "",
+    "1. Codex is building the landing pass.",
+    "2. Claude is tightening the copy.",
+    "3. The API review is waiting for a decision.",
+  ].join("\n");
+  documentState.payload.byteSize = documentState.payload.content.length;
+
+  scene.terminalScreensByTab[primary.tabs[0].id] = makeTerminalScreen({
+    sessionLabel: "server",
+    pathLabel: "client-site",
+    command: "npm run dev",
+    lines: [
+      { tone: "success", text: "Local:   http://localhost:5173/" },
+      { tone: "dim", text: "ready in 284ms" },
+    ],
+  });
+  scene.terminalScreensByTab[primary.tabs[1].id] = makeTerminalScreen({
+    sessionLabel: "claude",
+    pathLabel: "client-site",
+    command: "claude",
+    lines: [
+      { tone: "section", text: "Northstar copy" },
+      { tone: "working", text: "Tightening the primary promise..." },
+      { tone: "dim", text: "Keeping the supporting language quiet and direct." },
+    ],
+    footer: "Working in the launch brief",
+  });
+  scene.terminalScreensByTab[primary.tabs[2].id] = makeTerminalScreen({
+    sessionLabel: "codex",
+    pathLabel: "client-site",
+    command: "codex",
+    lines: [
+      { tone: "section", text: "Northstar landing" },
+      { tone: "working", text: "Building the approved landing direction..." },
+      { tone: "dim", text: "Hero hierarchy locked." },
+      { tone: "dim", text: "Responsive layout verified at 390px." },
+      { tone: "success", text: "Ready for visual review." },
+    ],
+    footer: "One project, three connected surfaces",
+  });
+  scene.terminalScreensByTab[secondary.tabs[0].id] = makeTerminalScreen({
+    sessionLabel: "claude",
+    pathLabel: "northstar-api",
+    command: "claude",
+    lines: [
+      { tone: "section", text: "Session auth" },
+      { tone: "waiting", text: "Choose the refresh-token lifetime." },
+      { tone: "dim", text: "The rest of the implementation is ready." },
+    ],
+    footer: "Waiting for one decision",
+  });
+
+  return scene;
+}
+
+function buildV7AttachedScene() {
+  const scene = buildRepoExplorerScene();
+  const group = scene.groups[0];
+  const originalDocumentPath = Object.keys(scene.documentStateByGroup[group.id])[0];
+  const documentState = scene.documentStateByGroup[group.id][originalDocumentPath];
+  const documentPath = "docs/launch-plan.md";
+
+  scene.id = "v7-focus-attached";
+  scene.kicker = "Attached Context";
+  scene.title = "The repo and working notes stay beside the agents using them.";
+  scene.summary = "The second v7 frame continues the same Client Site task with its repository and launch notes attached.";
+  scene.theme = "forge";
+  scene.heatStage = 3;
+
+  group.name = "Client Site";
+  group.rootPath = "C:/Users/tenis/Documents/GitHub/client-site";
+  group.gitBranch = "feat/northstar-launch";
+  group.gitCommonDir = "C:/Users/tenis/Documents/GitHub/client-site/.git";
+  group.tabs[0].name = "Dev";
+  group.tabs[1].name = "Landing Build";
+  group.tabs.forEach((tab) => { tab.cwd = group.rootPath; });
+  group.selectedPath = documentPath;
+  group.openDocuments = [{ path: documentPath, title: "launch-plan.md", type: "markdown" }];
+  group.activeDocumentPath = documentPath;
+
+  scene.workspaceByGroup[group.id].rootPath = group.rootPath;
+  scene.workspaceByGroup[group.id].tree = [
+    dir("docs", [file("docs/launch-plan.md", "markdown")]),
+    dir("src", [file("src/App.jsx", "text"), file("src/styles.css", "text")]),
+    file("README.md", "markdown"),
+  ];
+  delete scene.documentStateByGroup[group.id][originalDocumentPath];
+  scene.documentStateByGroup[group.id][documentPath] = documentState;
+  documentState.payload.path = documentPath;
+  documentState.payload.title = "launch-plan.md";
+  documentState.payload.content = [
+    "# Northstar Launch Plan",
+    "",
+    "## Direction",
+    "",
+    "The landing page should make one action feel inevitable without making the rest of the page louder.",
+    "",
+    "## Review",
+    "",
+    "1. Check the hero at desktop and mobile.",
+    "2. Comment on the primary action in Design.",
+    "3. Send the exact element back to Codex.",
+  ].join("\n");
+  documentState.payload.byteSize = documentState.payload.content.length;
+
+  scene.terminalScreensByTab[group.tabs[0].id] = makeTerminalScreen({
+    sessionLabel: "server",
+    pathLabel: "client-site",
+    command: "npm run dev",
+    lines: [
+      { tone: "success", text: "Local:   http://localhost:5173/" },
+      { tone: "dim", text: "ready in 284ms" },
+    ],
+  });
+  scene.terminalScreensByTab[group.tabs[1].id] = makeTerminalScreen({
+    sessionLabel: "codex",
+    pathLabel: "client-site",
+    command: "codex",
+    lines: [
+      { tone: "section", text: "Launch context" },
+      { tone: "working", text: "Reading the brief beside the implementation..." },
+      { tone: "dim", text: "Repo, notes, and preview remain in the same project." },
+    ],
+    footer: "Ready to review the primary action in Design",
+  });
+
+  return scene;
+}
+
 const BUILT_SCENES = [
   buildHeroOverviewScene(),
   buildNeedsAttentionScene(),
   buildRepoExplorerScene(),
+  buildDesignHandoffScene(),
+  buildV7ContainedScene(),
+  buildV7AttachedScene(),
 ];
 
 export const showcaseScenes = BUILT_SCENES;

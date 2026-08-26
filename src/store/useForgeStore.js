@@ -309,6 +309,7 @@ const useForgeStore = create((set, get) => ({
   showcaseCleanMode: false,
   showcaseRepoOpen: false,
   showcaseTerminalScreensByTab: {},
+  showcasePreviewScreensByTab: {},
   showcaseSavedState: null,
 
   initFresh: () => {
@@ -346,6 +347,7 @@ const useForgeStore = create((set, get) => ({
       showcaseCleanMode: false,
       showcaseRepoOpen: false,
       showcaseTerminalScreensByTab: {},
+      showcasePreviewScreensByTab: {},
       showcaseSavedState: null,
       configLoaded: true,
     });
@@ -415,6 +417,7 @@ const useForgeStore = create((set, get) => ({
       showcaseCleanMode: false,
       showcaseRepoOpen: false,
       showcaseTerminalScreensByTab: {},
+      showcasePreviewScreensByTab: {},
       showcaseSavedState: null,
       configLoaded: true,
     });
@@ -1499,6 +1502,7 @@ const useForgeStore = create((set, get) => ({
       showcaseCleanMode: nextCleanMode,
       showcaseRepoOpen: Boolean(snapshot.repoExplorerOpen),
       showcaseTerminalScreensByTab: snapshot.terminalScreensByTab || {},
+      showcasePreviewScreensByTab: snapshot.previewScreensByTab || {},
       showcaseSavedState: get().showcaseSavedState,
       showWelcomeOnLaunch: false,
       configLoaded: true,
@@ -1518,6 +1522,7 @@ const useForgeStore = create((set, get) => ({
         showcaseCleanMode: false,
         showcaseRepoOpen: false,
         showcaseTerminalScreensByTab: {},
+        showcasePreviewScreensByTab: {},
         showcaseSavedState: null,
         heatPauseSources: {},
         heatPauseStartedAt: null,
@@ -1547,6 +1552,7 @@ const useForgeStore = create((set, get) => ({
       showcaseCleanMode: false,
       showcaseRepoOpen: false,
       showcaseTerminalScreensByTab: {},
+      showcasePreviewScreensByTab: {},
       showcaseSavedState: null,
     });
   },
@@ -1641,6 +1647,7 @@ const useForgeStore = create((set, get) => ({
         showcaseCleanMode: false,
         showcaseRepoOpen: false,
         showcaseTerminalScreensByTab: {},
+        showcasePreviewScreensByTab: {},
         showcaseSavedState: null,
       });
     } else {
@@ -1658,6 +1665,7 @@ const useForgeStore = create((set, get) => ({
         showcaseCleanMode: false,
         showcaseRepoOpen: false,
         showcaseTerminalScreensByTab: {},
+        showcasePreviewScreensByTab: {},
         showcaseSavedState: null,
       });
     }

@@ -1,57 +1,66 @@
 # Forge
 
-**A desktop workstation for parallel AI coding.**
+**A desktop command workstation for parallel AI coding.**
 
-Run 5, 10, 20 Claude Code or Codex terminals at once, organized by project. Forge tells you which one is waiting on you — live status detection, audio cues, and a heat system that warms the interface as you stay in flow.
+Run Claude Code, Codex, servers, and plain terminals across projects. Forge keeps the work organized, shows what needs your attention, and adds a little atmosphere while you stay in flow.
 
-Windows + macOS. Early preview.
+[Download the latest preview](https://github.com/usersteen/forge/releases/latest) · [View the source](https://github.com/usersteen/forge)
 
-## Install
+## Parallel agents, clear status
 
-[Download the latest release](https://github.com/dillionverma/forge-v2/releases) — `.exe` for Windows, `.dmg` for macOS.
+Run agents, servers, and plain terminals side by side. Forge keeps their status visible across tabs and projects, so the work that needs you can surface without interrupting everything else.
 
-## Features
+![Forge command surface showing several projects, agent tabs, terminal status, and a document pane.](public/landing-v7/command-surface.png)
 
-**Live status detection** — Forge reads each terminal's state in real time. Working, waiting, idle — always visible.
+*A project, its active work, and the status that matters in one frame.*
 
-**Heat streak** — Respond fast and the UI comes alive. Color shifts, glowing borders, rising embers. Six stages from Cold to Meltdown. Fully configurable.
+## Repository context, beside the terminal
 
-**Project groups** — Organize terminals by repo or workstream. Context-switch without losing state.
+Browse the bound repository, open files beside the terminal, and edit markdown without rebuilding the same context across windows.
 
-**Five tab types** — Claude Code and Codex launch their agents on open. Dev tabs hold servers and watchers (with a suggested start command from `package.json`). Design tabs embed a localhost preview. Blank is a plain shell.
+![Forge with a repository explorer, terminal, server command, and markdown document open together.](public/landing-v7/repo-explorer.png)
 
-**Repo context + markdown editor** — Bind a repo, browse files, and edit markdown side-by-side with your terminal.
+*The repository explorer and document pane stay attached to the work.*
 
-**Design previews with element comments** — Click any element in a Design tab, write a note, and Forge opens a Claude or Codex tab with the comment pre-filled as the prompt.
+## Local preview to agent handoff
 
-**Themes** — Forge, Frost, Void, Spore — each with its own heat ramp, glow, and particle style.
+Design tabs are embedded localhost browsers with navigation and reload. Click an element, leave a note, and send that exact context to Claude Code or Codex in the same project.
 
-**Audio + visual alerts** — Sound and notification cues the moment an agent needs input.
+![Forge Design mode with an element selected in a local preview and a comment being sent to Codex.](public/landing-v7/design-handoff.png)
 
-**Session state** — Tabs, groups, layout, and window position persist across restarts.
+*A local preview, an exact visual note, and the next agent prompt in one place.*
 
-## Quick Start
+## Heat that rewards momentum
 
-1. Point Forge at your repos: Settings › General › Repos Folder.
-2. Click **+** in the sidebar to add a project from that folder.
-3. Click **+** in the tab bar to open a Claude Code or Codex tab. Forge handles the rest — status, alerts, and session state.
+Heat is ambient feedback, not a score: as you stay engaged, the workstation gains color, glow, and presence. Themes, alerts, shortcuts, favorites, and persisted sessions support that flow without turning Forge into a full IDE or generic agent dashboard.
 
-The in-app **Guide** (ⓘ, bottom-left) is the compact reference: the operating model, tab types, status colors, heat, and shortcuts.
+## Quick start
 
-## Limitations
+1. [Download the latest preview](https://github.com/usersteen/forge/releases/latest) for Windows or macOS.
+2. In Forge, set **Settings → General → Repos Folder**.
+3. Click **+** in the sidebar to add a project from that folder.
+4. Click **+** in the tab bar to open a Claude Code or Codex tab.
 
-- Lightweight repo browsing, not a full IDE
-- Onboarding still being refined
-- Preview build — rough edges expected
+The in-app **Guide** (bottom-left) is the compact reference for the operating model, tab types, status colors, heat, and shortcuts.
 
-## Build From Source
+## Current limitations
 
-Requires Node.js, Rust, and platform build tools (MSVC on Windows, Xcode CLT on macOS).
+- Forge is a focused workstation, not a full IDE.
+- Onboarding and first-run flow are still being refined.
+- This is an early preview; rough edges are expected.
+
+## For builders
+
+Forge uses Tauri v2, React, Vite, xterm.js, Zustand, and `portable-pty`. It supports Windows and macOS. Configuration lives at `~/.forge/config.json`; the shell is detected per platform (PowerShell on Windows, `$SHELL` or `/bin/zsh` on macOS).
+
+### Build from source
+
+Requires Node.js, Rust, and platform build tools (MSVC on Windows, Xcode Command Line Tools on macOS).
 
 ```bash
 npm install
 
-# dev
+# development
 dev.bat        # Windows
 ./dev.sh       # macOS
 
@@ -60,18 +69,10 @@ release.bat    # Windows
 ./release.sh   # macOS
 ```
 
-## Tech
+### Docs and feedback
 
-Tauri v2 · React · Vite · xterm.js · Zustand · PTY via `portable-pty`
+- [Product source of truth](docs/product/source-of-truth.md) — positioning, naming, and copy rules
+- [Showcase staging guide](docs/showcase-staging-guide.md) — capture-ready scenes for screenshots and demos
+- [Retired guided tour](archive/guided-tour/README.md) — preserved with re-enable steps
 
-Config lives at `~/.forge/config.json`. Shell is detected per platform (PowerShell on Windows, `$SHELL` or `/bin/zsh` on macOS).
-
-## Feedback
-
-Testing the preview? The most useful feedback right now: install friction, first-run clarity, terminal reliability, and session recovery. Open an issue or reach out directly.
-
-## Docs
-
-- [`docs/product/source-of-truth.md`](docs/product/source-of-truth.md) - positioning, naming canon, and per-surface copy rules
-- [`docs/showcase-staging-guide.md`](docs/showcase-staging-guide.md) - how to stage real Forge scenes for screenshots and demo videos
-- [`archive/guided-tour/`](archive/guided-tour/README.md) - the retired overlay tour, kept intact with re-enable steps
+If you are testing the preview, the most useful feedback is install friction, first-run clarity, terminal reliability, and session recovery. [Open an issue](https://github.com/usersteen/forge/issues) or reach out directly.

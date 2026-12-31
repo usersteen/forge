@@ -13,7 +13,7 @@ jobs:
           - os: windows-latest
             label: Windows
             args: ''
-          - os: macos-latest
+          - os: macos-15-intel
             label: macOS
             args: '--target universal-apple-darwin'
 
@@ -29,7 +29,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Add macOS universal Rust targets
-        if: matrix.os == 'macos-latest'
+        if: matrix.label == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Rust cache

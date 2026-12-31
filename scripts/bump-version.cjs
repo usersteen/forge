@@ -35,6 +35,17 @@ const newVersion = `${major}.${minor}.${patch + 1}`;
 pkg.version = newVersion;
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
 
+// package-lock.json
+const pkgLockPath = path.join(root, "package-lock.json");
+if (fs.existsSync(pkgLockPath)) {
+  const pkgLock = JSON.parse(fs.readFileSync(pkgLockPath, "utf-8"));
+  pkgLock.version = newVersion;
+  if (pkgLock.packages && pkgLock.packages[""]) {
+    pkgLock.packages[""].version = newVersion;
+  }
+  fs.writeFileSync(pkgLockPath, JSON.stringify(pkgLock, null, 2) + "\n");
+}
+
 // src-tauri/tauri.conf.json
 const tauriConfPath = path.join(root, "src-tauri", "tauri.conf.json");
 const tauriConf = JSON.parse(fs.readFileSync(tauriConfPath, "utf-8"));

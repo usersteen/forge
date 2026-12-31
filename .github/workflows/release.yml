@@ -12,8 +12,10 @@ jobs:
         include:
           - os: windows-latest
             label: Windows
+            args: ''
           - os: macos-latest
             label: macOS
+            args: '--target universal-apple-darwin'
 
     runs-on: ${{ matrix.os }}
     permissions:
@@ -25,6 +27,10 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Add macOS universal Rust targets
+        if: matrix.os == 'macos-latest'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -50,6 +56,7 @@ jobs:
           releaseBody: "Building..."
           releaseDraft: false
           prerelease: ${{ contains(github.ref_name, '-') || startsWith(github.ref_name, 'v0.') }}
+          args: ${{ matrix.args }}
 
   update-release:
     needs: build
@@ -164,34 +171,40 @@ jobs:
       - name: Update release body
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREV_TAG: ${{ steps.vars.outputs.prev_tag }}
+          DOWNLOADS: ${{ steps.assets.outputs.downloads }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
         run: |
-          VERSION="${{ steps.vars.outputs.version }}"
-          PREV_TAG="${{ steps.vars.outputs.prev_tag }}"
-          DOWNLOADS="${{ steps.assets.outputs.downloads }}"
+          python - <<'PY'
+          import os
+          from pathlib import Path
 
-          CHANGELOG=$(cat /tmp/changelog.txt)
+          changelog = Path("/tmp/changelog.txt").read_text().strip()
+          downloads = os.environ.get("DOWNLOADS", "").strip() or "- Build artifacts are still processing."
+          prev_tag = os.environ.get("PREV_TAG", "").strip()
+          repo = os.environ["REPO"]
+          tag = os.environ["TAG"]
 
-          if [ -z "$DOWNLOADS" ]; then
-            DOWNLOADS="- Build artifacts are still processing."
-          fi
+          macos_note = (
+              "> **macOS first launch:** Forge isn't notarized with Apple yet. "
+              "After dragging Forge to **Applications**, if macOS says *\"Forge\" is damaged and can't be opened*, "
+              "open Terminal and run:\n"
+              "> ```bash\n"
+              "> xattr -cr /Applications/Forge.app\n"
+              "> ```\n"
+              "> Then open Forge normally."
+          )
 
-          # Build comparison link
-          COMPARE=""
-          if [ -n "$PREV_TAG" ]; then
-            COMPARE="
-          **Full Changelog:** https://github.com/${{ github.repository }}/compare/${PREV_TAG}...${{ github.ref_name }}"
-          fi
+          parts = [
+              "## What's New\n\n" + changelog,
+              "## Download\n" + downloads,
+              macos_note,
+          ]
+          if prev_tag:
+              parts.append(f"**Full Changelog:** https://github.com/{repo}/compare/{prev_tag}...{tag}")
 
-          BODY="## What's New
+          Path("/tmp/release-body.md").write_text("\n\n".join(parts) + "\n")
+          PY
 
-          $CHANGELOG
-
-          ## Download
-          $DOWNLOADS
-
-          $COMPARE"
-
-          # Strip leading whitespace from heredoc indentation
-          BODY=$(echo "$BODY" | sed 's/^          //')
-
-          gh release edit "${{ github.ref_name }}" --notes "$BODY"
+          gh release edit "${{ github.ref_name }}" --notes-file /tmp/release-body.md

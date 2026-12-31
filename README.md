@@ -37,6 +37,7 @@ Heat is ambient feedback, not a score: as you stay engaged, the workstation gain
 ## Quick start
 
 1. [Download the latest preview](https://github.com/usersteen/forge/releases/latest) for Windows or macOS.
+   - **macOS:** After dragging Forge to **Applications**, if macOS says *"Forge" is damaged and can't be opened*, open Terminal and run `xattr -cr /Applications/Forge.app`, then open Forge normally.
 2. In Forge, set **Settings → General → Repos Folder**.
 3. Click **+** in the sidebar to add a project from that folder.
 4. Click **+** in the tab bar to open a Claude Code or Codex tab.

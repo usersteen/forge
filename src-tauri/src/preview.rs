@@ -35,6 +35,7 @@ fn build_init_script(tab_id: &str, port: u16, picker_css: Option<String>) -> Str
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn open_preview_webview(
     app: AppHandle,
     state: tauri::State<'_, PreviewState>,

@@ -45,6 +45,10 @@ function isEditableTarget(target) {
   return tagName === "input" || tagName === "textarea" || tagName === "select";
 }
 
+function makeDocumentKey(groupId, path) {
+  return `${groupId}::${path}`;
+}
+
 export default function DocumentViewer() {
   const activeGroupId = useForgeStore((state) => state.activeGroupId);
   const groups = useForgeStore((state) => state.groups);
@@ -57,29 +61,35 @@ export default function DocumentViewer() {
   const activeDocument = activeGroup?.openDocuments.find(
     (document) => document.path === activeGroup.activeDocumentPath
   );
+  const activeDocumentKey =
+    activeGroup && activeDocument ? makeDocumentKey(activeGroup.id, activeDocument.path) : null;
   const documentState = activeDocument ? documentStateMap[activeDocument.path] : null;
 
-  const [draftsByPath, setDraftsByPath] = useState({});
-  const [editModeByPath, setEditModeByPath] = useState({});
-  const [savingByPath, setSavingByPath] = useState({});
-  const [saveErrorsByPath, setSaveErrorsByPath] = useState({});
-  const [reloadingByPath, setReloadingByPath] = useState({});
+  const [draftsByKey, setDraftsByKey] = useState({});
+  const [editModeByKey, setEditModeByKey] = useState({});
+  const [savingByKey, setSavingByKey] = useState({});
+  const [saveErrorsByKey, setSaveErrorsByKey] = useState({});
+  const [reloadingByKey, setReloadingByKey] = useState({});
   const [contextMenu, setContextMenu] = useState(null);
   const contextMenuRef = useRef(null);
 
   useEffect(() => {
-    if (!activeGroup) return;
-    const openPaths = new Set(activeGroup.openDocuments.map((document) => document.path));
+    const openKeys = new Set();
+    for (const group of groups) {
+      for (const document of group.openDocuments) {
+        openKeys.add(makeDocumentKey(group.id, document.path));
+      }
+    }
 
     const filterMap = (current) =>
-      Object.fromEntries(Object.entries(current).filter(([path]) => openPaths.has(path)));
+      Object.fromEntries(Object.entries(current).filter(([key]) => openKeys.has(key)));
 
-    setDraftsByPath(filterMap);
-    setEditModeByPath(filterMap);
-    setSavingByPath(filterMap);
-    setSaveErrorsByPath(filterMap);
-    setReloadingByPath(filterMap);
-  }, [activeGroup]);
+    setDraftsByKey(filterMap);
+    setEditModeByKey(filterMap);
+    setSavingByKey(filterMap);
+    setSaveErrorsByKey(filterMap);
+    setReloadingByKey(filterMap);
+  }, [groups]);
 
   useEffect(() => {
     if (!contextMenu) return undefined;
@@ -108,21 +118,21 @@ export default function DocumentViewer() {
   }, [activeGroupId]);
 
   useEffect(() => {
-    if (!activeDocument || documentState?.status !== "ready" || documentState.payload?.type !== "markdown") {
+    if (!activeDocumentKey || documentState?.status !== "ready" || documentState.payload?.type !== "markdown") {
       return;
     }
 
-    setDraftsByPath((current) => {
-      if (current[activeDocument.path] !== undefined) {
+    setDraftsByKey((current) => {
+      if (current[activeDocumentKey] !== undefined) {
         return current;
       }
       return {
         ...current,
-        [activeDocument.path]: documentState.payload.content || "",
+        [activeDocumentKey]: documentState.payload.content || "",
       };
     });
   }, [
-    activeDocument,
+    activeDocumentKey,
     documentState?.payload?.content,
     documentState?.payload?.type,
     documentState?.status,
@@ -130,13 +140,13 @@ export default function DocumentViewer() {
 
   const isMarkdown = documentState?.payload?.type === "markdown";
   const activeContent = documentState?.payload?.content || "";
-  const activeDraft = activeDocument ? draftsByPath[activeDocument.path] : undefined;
+  const activeDraft = activeDocumentKey ? draftsByKey[activeDocumentKey] : undefined;
   const editorValue = activeDraft ?? activeContent;
-  const isEditing = Boolean(activeDocument && editModeByPath[activeDocument.path]);
-  const isSaving = Boolean(activeDocument && savingByPath[activeDocument.path]);
-  const isReloading = Boolean(activeDocument && reloadingByPath[activeDocument.path]);
-  const saveError = activeDocument ? saveErrorsByPath[activeDocument.path] : "";
-  const isDirty = Boolean(isMarkdown && activeDocument && editorValue !== activeContent);
+  const isEditing = Boolean(activeDocumentKey && editModeByKey[activeDocumentKey]);
+  const isSaving = Boolean(activeDocumentKey && savingByKey[activeDocumentKey]);
+  const isReloading = Boolean(activeDocumentKey && reloadingByKey[activeDocumentKey]);
+  const saveError = activeDocumentKey ? saveErrorsByKey[activeDocumentKey] : "";
+  const isDirty = Boolean(isMarkdown && activeDocumentKey && editorValue !== activeContent);
 
   const dirtyPaths = useMemo(() => {
     const result = new Set();
@@ -147,17 +157,34 @@ export default function DocumentViewer() {
       if (document.type !== "markdown" || documentStateEntry?.payload?.type !== "markdown") {
         continue;
       }
-      const draft = draftsByPath[document.path];
+      const draft = draftsByKey[makeDocumentKey(activeGroup.id, document.path)];
       if (draft !== undefined && draft !== (documentStateEntry.payload.content || "")) {
         result.add(document.path);
       }
     }
 
     return result;
-  }, [activeGroup, documentStateMap, draftsByPath]);
+  }, [activeGroup, documentStateMap, draftsByKey]);
+
+  const hasAnyDirtyDraft = useMemo(() => {
+    for (const group of groups) {
+      const stateMap = documentStateByGroup[group.id] || {};
+      for (const document of group.openDocuments) {
+        const entry = stateMap[document.path];
+        if (document.type !== "markdown" || entry?.payload?.type !== "markdown") {
+          continue;
+        }
+        const draft = draftsByKey[makeDocumentKey(group.id, document.path)];
+        if (draft !== undefined && draft !== (entry.payload.content || "")) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }, [groups, documentStateByGroup, draftsByKey]);
 
   useEffect(() => {
-    if (dirtyPaths.size === 0) return undefined;
+    if (!hasAnyDirtyDraft) return undefined;
 
     const handleBeforeUnload = (event) => {
       event.preventDefault();
@@ -166,37 +193,37 @@ export default function DocumentViewer() {
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [dirtyPaths]);
+  }, [hasAnyDirtyDraft]);
 
   if (!activeGroup || activeGroup.openDocuments.length === 0) {
     return null;
   }
 
   const handleToggleEdit = () => {
-    if (!activeDocument || !isMarkdown) return;
-    setEditModeByPath((current) => ({
+    if (!activeDocumentKey || !isMarkdown) return;
+    setEditModeByKey((current) => ({
       ...current,
-      [activeDocument.path]: !current[activeDocument.path],
+      [activeDocumentKey]: !current[activeDocumentKey],
     }));
-    setSaveErrorsByPath((current) => ({
+    setSaveErrorsByKey((current) => ({
       ...current,
-      [activeDocument.path]: "",
+      [activeDocumentKey]: "",
     }));
   };
 
   const handleSave = async () => {
-    if (!activeGroup?.rootPath || !activeDocument || !isMarkdown) return;
+    if (!activeGroup?.rootPath || !activeDocument || !activeDocumentKey || !isMarkdown) return;
 
-    const nextContent = draftsByPath[activeDocument.path] ?? activeContent;
+    const nextContent = draftsByKey[activeDocumentKey] ?? activeContent;
     if (nextContent === activeContent) return;
 
-    setSavingByPath((current) => ({
+    setSavingByKey((current) => ({
       ...current,
-      [activeDocument.path]: true,
+      [activeDocumentKey]: true,
     }));
-    setSaveErrorsByPath((current) => ({
+    setSaveErrorsByKey((current) => ({
       ...current,
-      [activeDocument.path]: "",
+      [activeDocumentKey]: "",
     }));
 
     try {
@@ -211,23 +238,23 @@ export default function DocumentViewer() {
         error: "",
         payload: normalizedPayload,
       });
-      setDraftsByPath((current) => ({
+      setDraftsByKey((current) => ({
         ...current,
-        [activeDocument.path]: normalizedPayload.content || "",
+        [activeDocumentKey]: normalizedPayload.content || "",
       }));
-      setEditModeByPath((current) => ({
+      setEditModeByKey((current) => ({
         ...current,
-        [activeDocument.path]: false,
+        [activeDocumentKey]: false,
       }));
     } catch (error) {
-      setSaveErrorsByPath((current) => ({
+      setSaveErrorsByKey((current) => ({
         ...current,
-        [activeDocument.path]: String(error),
+        [activeDocumentKey]: String(error),
       }));
     } finally {
-      setSavingByPath((current) => ({
+      setSavingByKey((current) => ({
         ...current,
-        [activeDocument.path]: false,
+        [activeDocumentKey]: false,
       }));
     }
   };
@@ -236,6 +263,7 @@ export default function DocumentViewer() {
     if (!activeGroup?.rootPath || !documentPath) return;
     const targetDocument = activeGroup.openDocuments.find((document) => document.path === documentPath);
     if (!targetDocument) return;
+    const targetKey = makeDocumentKey(activeGroup.id, documentPath);
 
     if (
       dirtyPaths.has(documentPath) &&
@@ -244,13 +272,13 @@ export default function DocumentViewer() {
       return;
     }
 
-    setReloadingByPath((current) => ({
+    setReloadingByKey((current) => ({
       ...current,
-      [documentPath]: true,
+      [targetKey]: true,
     }));
-    setSaveErrorsByPath((current) => ({
+    setSaveErrorsByKey((current) => ({
       ...current,
-      [documentPath]: "",
+      [targetKey]: "",
     }));
     setDocumentState(activeGroup.id, documentPath, {
       status: "loading",
@@ -276,9 +304,9 @@ export default function DocumentViewer() {
         error: "",
         payload: normalizedPayload,
       });
-      setDraftsByPath((current) => ({
+      setDraftsByKey((current) => ({
         ...current,
-        [documentPath]: normalizedPayload.content || "",
+        [targetKey]: normalizedPayload.content || "",
       }));
     } catch (error) {
       setDocumentState(activeGroup.id, documentPath, {
@@ -287,9 +315,9 @@ export default function DocumentViewer() {
         payload: null,
       });
     } finally {
-      setReloadingByPath((current) => ({
+      setReloadingByKey((current) => ({
         ...current,
-        [documentPath]: false,
+        [targetKey]: false,
       }));
     }
   };
@@ -303,14 +331,14 @@ export default function DocumentViewer() {
   };
 
   const handleRevert = () => {
-    if (!activeDocument || !isMarkdown) return;
-    setDraftsByPath((current) => ({
+    if (!activeDocumentKey || !isMarkdown) return;
+    setDraftsByKey((current) => ({
       ...current,
-      [activeDocument.path]: activeContent,
+      [activeDocumentKey]: activeContent,
     }));
-    setSaveErrorsByPath((current) => ({
+    setSaveErrorsByKey((current) => ({
       ...current,
-      [activeDocument.path]: "",
+      [activeDocumentKey]: "",
     }));
   };
 
@@ -466,9 +494,9 @@ export default function DocumentViewer() {
               spellCheck={false}
               onChange={(event) => {
                 const nextValue = event.target.value;
-                setDraftsByPath((current) => ({
+                setDraftsByKey((current) => ({
                   ...current,
-                  [activeDocument.path]: nextValue,
+                  [activeDocumentKey]: nextValue,
                 }));
               }}
               onKeyDown={(event) => {

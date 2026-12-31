@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { clampHeatStreak } from "../utils/heat";
 import { getAgentLaunchPreset } from "../utils/statusDetection";
 import { shouldTabAutoIdle } from "../utils/statusEngine";
+import { applyServerDetection, manuallySetTabType, resetServerTab } from "../utils/serverDetection";
 import { getDefaultShowcaseSceneId, getShowcaseScene } from "../demo/showcaseScenes";
 import { DEFAULT_THEME, normalizeTheme } from "../utils/themes";
 import {
@@ -195,6 +196,8 @@ function makeTab(name = "Terminal 1", cwd = null, options = {}) {
     provider: resolveInitialTabProvider(options.provider, options.launchCommand, name),
     manuallyRenamed: Boolean(options.manuallyRenamed),
     suggestedServerName: "",
+    typeManuallySet: type === SERVER_TAB_TYPE,
+    autoServerPrevious: null,
     ptyAlive: false,
     waitingSince: initialWaitingSince,
     heatWaitingSince: null,
@@ -767,6 +770,22 @@ const useForgeStore = create((set, get) => ({
       ),
     })),
 
+  detectTabServer: (tabId, name) =>
+    set((state) => ({
+      groups: state.groups.map((group) => ({
+        ...group,
+        tabs: group.tabs.map((tab) => tab.id === tabId ? applyServerDetection(tab, name) : tab),
+      })),
+    })),
+
+  resetTabServer: (tabId) =>
+    set((state) => ({
+      groups: state.groups.map((group) => ({
+        ...group,
+        tabs: group.tabs.map((tab) => tab.id === tabId ? resetServerTab(tab) : tab),
+      })),
+    })),
+
   setTabPtyAlive: (tabId, alive) =>
     set((state) => ({
       groups: state.groups.map((group) =>
@@ -775,9 +794,7 @@ const useForgeStore = create((set, get) => ({
               ...group,
               tabs: group.tabs.map((tab) => {
                 if (tab.id !== tabId) return tab;
-                const next = { ...tab, ptyAlive: Boolean(alive) };
-                if (!alive && tab.type === "server") next.suggestedServerName = "";
-                return next;
+                return { ...(alive ? tab : resetServerTab(tab)), ptyAlive: Boolean(alive) };
               }),
             }
           : group
@@ -809,15 +826,7 @@ const useForgeStore = create((set, get) => ({
               ...group,
               tabs: group.tabs.map((tab) => {
                 if (tab.id !== tabId) return tab;
-                const nextType = normalizeTabType(type);
-                if (nextType !== SERVER_TAB_TYPE || tab.manuallyRenamed) {
-                  return { ...tab, type: nextType };
-                }
-                return {
-                  ...tab,
-                  type: nextType,
-                  name: tab.suggestedServerName || "Server",
-                };
+                return manuallySetTabType(tab, normalizeTabType(type));
               }),
             }
           : group
@@ -847,19 +856,11 @@ const useForgeStore = create((set, get) => ({
               tabs: group.tabs.map((tab) =>
                 tab.id === tabId
                   ? {
-                      ...tab,
-                      type:
-                        updates.type === undefined ? tab.type : normalizeTabType(updates.type),
+                      ...(updates.type === undefined ? tab : manuallySetTabType(tab, normalizeTabType(updates.type))),
                       provider:
                         updates.provider === undefined
                           ? tab.provider
                           : normalizeTabProvider(updates.provider),
-                      name:
-                        updates.type !== undefined &&
-                        normalizeTabType(updates.type) === SERVER_TAB_TYPE &&
-                        !tab.manuallyRenamed
-                          ? tab.suggestedServerName || "Server"
-                          : tab.name,
                     }
                   : tab
               ),

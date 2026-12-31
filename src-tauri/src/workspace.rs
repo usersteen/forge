@@ -95,7 +95,7 @@ pub fn pick_workspace_folder() -> Result<Option<String>, String> {
             return Ok(None);
         }
 
-        return Ok(Some(path));
+        Ok(Some(path))
     }
 
     #[cfg(target_os = "macos")]
@@ -124,7 +124,12 @@ pub fn pick_workspace_folder() -> Result<Option<String>, String> {
         }
 
         // osascript returns paths with a trailing slash — strip it for consistency
-        return Ok(Some(path.trim_end_matches('/').to_string()));
+        let trimmed = path.trim_end_matches('/');
+        Ok(Some(if trimmed.is_empty() {
+            "/".to_string()
+        } else {
+            trimmed.to_string()
+        }))
     }
 
     #[cfg(not(any(target_os = "windows", target_os = "macos")))]
@@ -254,7 +259,7 @@ pub fn write_workspace_file(
         title,
         content: Some(content.clone()),
         asset_path: None,
-        byte_size: content.as_bytes().len() as u64,
+        byte_size: content.len() as u64,
         truncated: false,
     })
 }

@@ -67,10 +67,79 @@ fn clipboard_dir() -> std::path::PathBuf {
     std::env::temp_dir().join("forge-clipboard")
 }
 
+#[cfg(target_os = "windows")]
 fn path_entries() -> Vec<PathBuf> {
     std::env::var_os("PATH")
         .map(|value| std::env::split_paths(&value).collect())
         .unwrap_or_default()
+}
+
+#[cfg(any(not(target_os = "windows"), test))]
+fn merge_unix_paths(
+    login_path: Option<&str>,
+    current_path: Option<&str>,
+    home: Option<&Path>,
+) -> Vec<PathBuf> {
+    let mut entries = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut push_unique = |candidate: PathBuf| {
+        if !candidate.as_os_str().is_empty() && seen.insert(candidate.clone()) {
+            entries.push(candidate);
+        }
+    };
+
+    for raw in [login_path, current_path].into_iter().flatten() {
+        for segment in raw.split(':') {
+            let trimmed = segment.trim();
+            if !trimmed.is_empty() {
+                push_unique(PathBuf::from(trimmed));
+            }
+        }
+    }
+
+    if let Some(home_dir) = home {
+        for rel in [
+            ".local/bin",
+            ".npm-global/bin",
+            ".volta/bin",
+            ".bun/bin",
+            ".cargo/bin",
+        ] {
+            push_unique(home_dir.join(rel));
+        }
+    }
+
+    for system_dir in ["/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin"] {
+        push_unique(PathBuf::from(system_dir));
+    }
+
+    entries
+}
+
+#[cfg(not(target_os = "windows"))]
+fn login_shell_path() -> Option<String> {
+    let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".to_string());
+    let output = std::process::Command::new(shell)
+        .args(["-lc", "printf %s \"$PATH\""])
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if path.is_empty() {
+        None
+    } else {
+        Some(path)
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn unix_agent_search_paths() -> Vec<PathBuf> {
+    let current = std::env::var("PATH").ok();
+    let login = login_shell_path();
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    merge_unix_paths(login.as_deref(), current.as_deref(), home.as_deref())
 }
 
 fn find_file_on_paths(paths: &[PathBuf], name: &str) -> Option<PathBuf> {
@@ -153,19 +222,22 @@ fn resolve_unix_agent_launch(provider: &str, paths: &[PathBuf]) -> Result<AgentL
     })
 }
 
-fn resolve_agent_launch(provider: &str) -> Result<AgentLaunch, String> {
+fn resolve_agent_launch(provider: &str) -> Result<(AgentLaunch, Option<OsString>), String> {
     if provider != "claude" && provider != "codex" {
         return Err(format!("unsupported agent provider: {provider}"));
     }
 
-    let paths = path_entries();
     #[cfg(target_os = "windows")]
     {
-        resolve_windows_agent_launch(provider, &paths)
+        let paths = path_entries();
+        Ok((resolve_windows_agent_launch(provider, &paths)?, None))
     }
     #[cfg(not(target_os = "windows"))]
     {
-        resolve_unix_agent_launch(provider, &paths)
+        let paths = unix_agent_search_paths();
+        let launch = resolve_unix_agent_launch(provider, &paths)?;
+        let joined_path = std::env::join_paths(&paths).ok();
+        Ok((launch, joined_path))
     }
 }
 
@@ -231,8 +303,12 @@ fn build_pty_command(
             let prompt_path = validate_comment_prompt_path(prompt_path)?;
             let prompt = fs::read_to_string(&prompt_path)
                 .map_err(|e| format!("could not read comment prompt: {e}"))?;
-            let launch = resolve_agent_launch(provider)?;
-            Ok(build_agent_command(launch, prompt))
+            let (launch, path_env) = resolve_agent_launch(provider)?;
+            let mut command = build_agent_command(launch, prompt);
+            if let Some(path_value) = path_env {
+                command.env("PATH", path_value);
+            }
+            Ok(command)
         }
         _ => Err("agent provider and initial prompt path must be supplied together".to_string()),
     }
@@ -269,6 +345,7 @@ fn save_clipboard_rgba_image(bytes: &[u8], width: usize, height: usize) -> Resul
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub fn spawn_pty(
     app: AppHandle,
     state: State<'_, PtyState>,
@@ -623,5 +700,38 @@ mod tests {
 
         assert_eq!(actual_program, program);
         assert_eq!(args, vec![prefix, OsString::from(prompt)]);
+    }
+
+    #[test]
+    fn merges_unix_login_path_and_common_bins_without_duplicates() {
+        let home = PathBuf::from("/Users/tester");
+        let merged = merge_unix_paths(
+            Some("/opt/homebrew/bin:/Users/tester/.nvm/versions/node/v22/bin:/usr/bin"),
+            Some("/usr/bin:/bin"),
+            Some(&home),
+        );
+
+        assert_eq!(merged[0], PathBuf::from("/opt/homebrew/bin"));
+        assert_eq!(
+            merged[1],
+            PathBuf::from("/Users/tester/.nvm/versions/node/v22/bin")
+        );
+        assert!(merged.contains(&PathBuf::from("/bin")));
+        assert!(merged.contains(&home.join(".local/bin")));
+        assert!(merged.contains(&PathBuf::from("/usr/local/bin")));
+        assert_eq!(
+            merged
+                .iter()
+                .filter(|entry| *entry == &PathBuf::from("/usr/bin"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            merged
+                .iter()
+                .filter(|entry| *entry == &PathBuf::from("/opt/homebrew/bin"))
+                .count(),
+            1
+        );
     }
 }

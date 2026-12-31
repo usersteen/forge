@@ -4,6 +4,8 @@ import useForgeStore from "../store/useForgeStore";
 import useEscapeKey from "../hooks/useEscapeKey";
 import { getThemeOptions, getThemeStatusColors } from "../utils/themes";
 
+const IS_MACOS = navigator.platform.startsWith("Mac");
+
 function AppearanceIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -405,7 +407,7 @@ function ReposFolderRow() {
               <input
                 className="new-project-path-input"
                 type="text"
-                placeholder="e.g. C:\Users\you\GitHub"
+                placeholder={IS_MACOS ? "e.g. /Users/you/GitHub" : "e.g. C:\\Users\\you\\GitHub"}
                 value={localPath}
                 onChange={(e) => setLocalPath(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") commitPath(); }}

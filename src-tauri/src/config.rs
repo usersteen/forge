@@ -221,7 +221,7 @@ pub fn list_repos(root_path: String) -> Result<Vec<String>, String> {
             }
         }
     }
-    repos.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    repos.sort_by_key(|a| a.to_lowercase());
     Ok(repos)
 }
 

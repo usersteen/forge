@@ -32,6 +32,7 @@ import {
   INITIAL_PROMPT_PASTE_POLL_MS,
   initialPromptPasteSettled,
 } from "../utils/initialPromptChoreography";
+import { createServerOutputDetector } from "../utils/serverDetection";
 
 let _audioCtx;
 const CODEX_DEBUG_TEXT_LIMIT = 400;
@@ -50,10 +51,6 @@ const TERMINAL_RECOVERY_MESSAGE = "Open a new terminal tab and rerun the command
 const INITIAL_PROMPT_READY_TIMEOUT_MS = 8000;
 const INITIAL_PROMPT_RETRY_MS = 300;
 const INITIAL_PROMPT_MIN_DELAY_MS = 1000;
-const SERVER_URL_PATTERN = /\bhttps?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1|(?:\d{1,3}\.){3}\d{1,3})(?::(\d{2,5}))?(?:\/[^\s]*)?/gi;
-const SERVER_HOST_PORT_PATTERN = /\b(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1|(?:\d{1,3}\.){3}\d{1,3}):(\d{2,5})\b/gi;
-const SERVER_PORT_HINT_PATTERN =
-  /\b(?:local|localhost|listening|ready|started|available|port|network|app|server)\b[^\n\r:]*[: ]+\s*(\d{2,5})\b/i;
 
 function playNotificationSound(volume = 0.3) {
   if (!_audioCtx) _audioCtx = new AudioContext();
@@ -141,51 +138,6 @@ function looksReadyForInitialPrompt(command, screenText) {
   return true;
 }
 
-function normalizeServerHost(host) {
-  const normalized = host.replace(/^\[|\]$/g, "").toLowerCase();
-  if (normalized === "127.0.0.1" || normalized === "0.0.0.0" || normalized === "::1") {
-    return "localhost";
-  }
-  return normalized;
-}
-
-function detectServerName(text) {
-  if (!text) return "";
-
-  const candidates = [];
-  const seen = new Set();
-  const addCandidate = (host, port) => {
-    const normalizedHost = normalizeServerHost(host);
-    const label = port ? `${normalizedHost}:${port}` : normalizedHost;
-    if (!label || seen.has(label)) return;
-    seen.add(label);
-    candidates.push({
-      label,
-      priority: normalizedHost === "localhost" ? 0 : 1,
-    });
-  };
-
-  let match;
-  while ((match = SERVER_URL_PATTERN.exec(text))) {
-    addCandidate(match[1], match[2] || "");
-  }
-  while ((match = SERVER_HOST_PORT_PATTERN.exec(text))) {
-    addCandidate(match[1], match[2]);
-  }
-
-  if (candidates.length > 0) {
-    candidates.sort((a, b) => a.priority - b.priority);
-    return candidates[0].label;
-  }
-
-  const portHintMatch = text.match(SERVER_PORT_HINT_PATTERN);
-  if (portHintMatch?.[1]) {
-    return `localhost:${portHintMatch[1]}`;
-  }
-
-  return "";
-}
-
 export default function Terminal({
   tabId,
   isActive,
@@ -239,6 +191,8 @@ export default function Terminal({
   useEffect(() => {
     const sessionId = crypto.randomUUID();
     let isTearingDown = false;
+    let disconnected = false;
+    const serverDetector = createServerOutputDetector();
     let humanInputPauseTimeout;
     let humanInputPauseActive = false;
     let debugScenarioTimers = [];
@@ -613,20 +567,17 @@ export default function Terminal({
       }, CODEX_WAITING_CONFIRM_MS);
     };
 
-    const syncServerSuggestion = (plainText = "") => {
+    const syncServerSuggestion = (data) => {
       const store = useForgeStore.getState();
       const snapshot = getTabSnapshot(store, tabId);
-      if (!snapshot || snapshot.tab.type !== "server") return;
-
-      const detectedName = detectServerName(plainText) || detectServerName(readTerminalTail(termRef.current, 24));
-      if (!detectedName) return;
-
-      if (snapshot.tab.suggestedServerName !== detectedName) {
-        store.setTabSuggestedServerName(tabId, detectedName);
-      }
-
-      if (!snapshot.tab.manuallyRenamed && snapshot.tab.name !== detectedName) {
-        store.setTabAutoName(tabId, detectedName);
+      if (!snapshot) return;
+      const { tab } = snapshot;
+      const detectedName = serverDetector.push(data, {
+        provider: detectorRef.current.provider !== "unknown" ? detectorRef.current.provider : tab.provider,
+        allowed: tab.type !== "preview" && (!tab.typeManuallySet || tab.type === "server"),
+      });
+      if (detectedName && (tab.type !== "server" || tab.suggestedServerName !== detectedName)) {
+        store.detectTabServer(tabId, detectedName);
       }
     };
 
@@ -750,7 +701,9 @@ export default function Terminal({
     };
 
     const handlePtyDisconnect = (title, message, detail = "") => {
+      disconnected = true;
       ptyReady.current = false;
+      serverDetector.reset();
       useForgeStore.getState().setTabPtyAlive(tabId, false);
       clearCodexIdleTimeout();
       stopHumanInputPause();
@@ -1019,6 +972,8 @@ export default function Terminal({
       }
 
       if (data.includes("\u0003")) {
+        serverDetector.reset();
+        useForgeStore.getState().resetTabServer(tabId);
         inputBufferRef.current = "";
         if (detectorRef.current.provider === "codex" && prevStatusRef.current === "working") {
           detectorRef.current.awaitingUser = true;
@@ -1051,6 +1006,7 @@ export default function Terminal({
     };
 
     const handleSubmittedCommand = (command) => {
+      serverDetector.submit(command);
       if (!command) return;
 
       clearPendingCodexWaitingAttention();
@@ -1441,12 +1397,12 @@ export default function Terminal({
     }
 
     const unlistenOutput = listen(`pty-output-${tabId}`, (event) => {
-      if (event.payload?.sessionId !== sessionId) return;
+      if (isTearingDown || disconnected || event.payload?.sessionId !== sessionId) return;
       clearPersistentNotice();
       term.write(event.payload.data);
       triggerInitialLaunch();
-      syncServerSuggestion(extractPlainText(event.payload.data));
       handleCodexOutput(event.payload.data);
+      syncServerSuggestion(event.payload.data);
     });
     const unlistenExit = listen(`pty-exit-${tabId}`, (event) => {
       if (event.payload?.sessionId !== sessionId) return;
@@ -1584,14 +1540,17 @@ export default function Terminal({
       const key = e.key.toLowerCase();
       const hasPrimaryModifier = e.ctrlKey || e.metaKey;
 
-      // Copy: Ctrl+Shift+C copies selection (terminal convention).
+      // Copy: Ctrl+Shift+C (all platforms) or Cmd+C (macOS) copies selection.
       // Plain Ctrl+C always passes through as interrupt (SIGINT).
-      if (hasPrimaryModifier && e.shiftKey && key === "c") {
+      if (
+        (hasPrimaryModifier && e.shiftKey && key === "c") ||
+        (e.metaKey && !e.ctrlKey && !e.shiftKey && key === "c")
+      ) {
         if (copySelectionToClipboard()) {
           e.preventDefault();
           return false;
         }
-        return true;
+        return !e.metaKey;
       }
 
       // Ctrl+C without shift — always let xterm send \x03 (interrupt).
@@ -1845,11 +1804,12 @@ export default function Terminal({
 
     const appWindow = getCurrentWindow();
     let windowBlurred = false;
-    let unlistenFocusChanged;
+    let disposed = false;
+    let unlistenFocusChanged = null;
 
     // Native Tauri event: fires when NSWindow gains/loses key window status.
     const setup = async () => {
-      unlistenFocusChanged = await appWindow.onFocusChanged(({ payload: focused }) => {
+      const unlisten = await appWindow.onFocusChanged(({ payload: focused }) => {
         if (focused) {
           windowBlurred = false;
           termRef.current?.focus();
@@ -1857,6 +1817,11 @@ export default function Terminal({
           windowBlurred = true;
         }
       });
+      if (disposed) {
+        unlisten();
+      } else {
+        unlistenFocusChanged = unlisten;
+      }
     };
     setup();
 
@@ -1877,7 +1842,8 @@ export default function Terminal({
 
     document.addEventListener("keydown", handleKeyDown, true);
     return () => {
-      unlistenFocusChanged?.then?.((fn) => fn());
+      disposed = true;
+      unlistenFocusChanged?.();
       document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [isActive]);

@@ -5,6 +5,7 @@ import BrandHeader from "./BrandHeader";
 import { getThemeTokens } from "../utils/themes";
 
 const WELCOME_HEAT = 3;
+const IS_MACOS = navigator.platform.startsWith("Mac");
 
 export default function WelcomeModal({ onClose, onExited, exiting = false }) {
   useEscapeKey(onClose);
@@ -104,7 +105,7 @@ export default function WelcomeModal({ onClose, onExited, exiting = false }) {
                   <input
                     className="new-project-path-input"
                     type="text"
-                    placeholder="e.g. C:\Users\you\GitHub"
+                    placeholder={IS_MACOS ? "e.g. /Users/you/GitHub" : "e.g. C:\\Users\\you\\GitHub"}
                     value={localPath}
                     onChange={(e) => setLocalPath(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") commitPath(); }}

@@ -54,32 +54,34 @@ export default function TabContextMenu({
           Rename Tab
         </button>
       </div>
-      {tabType === "server" ? (
-        <div className="surface-stagger" style={{ "--surface-index": 1 }}>
-          <button
-            className="tab-context-item"
-            onClick={() => {
-              onUpdateTab({ type: "ai" });
-              onClose();
-            }}
-          >
-            Set as AI Terminal
-          </button>
-        </div>
-      ) : (
-        <div className="surface-stagger" style={{ "--surface-index": 1 }}>
-          <button
-            className="tab-context-item"
-            onClick={() => {
-              onUpdateTab({ type: "server" });
-              onClose();
-            }}
-          >
-            Set as Server Terminal
-          </button>
-        </div>
+      {tabType !== "preview" && (
+        tabType === "server" ? (
+          <div className="surface-stagger" style={{ "--surface-index": 1 }}>
+            <button
+              className="tab-context-item"
+              onClick={() => {
+                onUpdateTab({ type: "ai" });
+                onClose();
+              }}
+            >
+              Set as AI Terminal
+            </button>
+          </div>
+        ) : (
+          <div className="surface-stagger" style={{ "--surface-index": 1 }}>
+            <button
+              className="tab-context-item"
+              onClick={() => {
+                onUpdateTab({ type: "server" });
+                onClose();
+              }}
+            >
+              Set as Server Terminal
+            </button>
+          </div>
+        )
       )}
-      <div className="surface-stagger" style={{ "--surface-index": 2 }}>
+      <div className="surface-stagger" style={{ "--surface-index": tabType === "preview" ? 1 : 2 }}>
         <button
           className="tab-context-item"
           onClick={() => {
